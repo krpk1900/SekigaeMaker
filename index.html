@@ -227,6 +227,21 @@
         font-size: 13px !important;
       }
 
+      /* 縮小した座席（幅46px・文字13px）でも、4文字以上の名前が見切れないよう文字数に応じて小さくする。
+         6文字以上は読める大きさの下限の7pxで揃える（ブラウザによっては6文字以上で一部見切れる） */
+      .grid-layout .seat.seat-name-4 {
+        font-size: 10px !important;
+      }
+
+      .grid-layout .seat.seat-name-5 {
+        font-size: 8px !important;
+      }
+
+      .grid-layout .seat.seat-name-6,
+      .grid-layout .seat.seat-name-7 {
+        font-size: 7px !important;
+      }
+
       .grid-layout .square {
         height: 46px;
         width: 46px;
@@ -615,6 +630,24 @@
       box-sizing: border-box;
       text-align: center;
       border-radius: 7px;
+    }
+
+    /* 4文字以上の名前は座席の幅（80px・文字22px）に収まらず見切れるため、文字数に応じて文字を小さくする。
+       inputのインラインstyleのfont-sizeに勝つため!important。7文字以上は10pxで揃える */
+    .seat.seat-name-4 {
+      font-size: 17px !important;
+    }
+
+    .seat.seat-name-5 {
+      font-size: 14px !important;
+    }
+
+    .seat.seat-name-6 {
+      font-size: 12px !important;
+    }
+
+    .seat.seat-name-7 {
+      font-size: 10px !important;
     }
 
     .seats-scroll-container {
@@ -1515,7 +1548,7 @@
                 <span v-for="( seat, indexCol ) in seats" class="minus-margin-right">
                   <!-- 1つ目のフォームにプレイスホルダーを設定 -->
                   <input type="text" v-if="indexRow==0 && indexCol==0"
-                    :class="['seat', getColorBySeat(indexCol, indexRow)]"
+                    :class="['seat', getColorBySeat(indexCol, indexRow), seatNameLengthClass(seatsTable[indexRow][indexCol])]"
                     :aria-label="(indexRow+1) + '行' + (indexCol+1) + '列 生徒名'"
                     @input="writeStudentName( indexCol, indexRow, $event.target.value ); countSeats();"
                     :key="indexRow + '-' + indexCol"
@@ -1523,14 +1556,14 @@
                     :value="seatsTable[indexRow][indexCol]" @click="toggleGender(indexCol,indexRow)" placeholder="安藤">
                   <!-- 2つ目のフォームにプレイスホルダーを設定 -->
                   <input type="text" v-else-if="indexRow==0 && indexCol==1"
-                    :class="['seat', getColorBySeat(indexCol, indexRow)]"
+                    :class="['seat', getColorBySeat(indexCol, indexRow), seatNameLengthClass(seatsTable[indexRow][indexCol])]"
                     :aria-label="(indexRow+1) + '行' + (indexCol+1) + '列 生徒名'"
                     @input="writeStudentName( indexCol, indexRow, $event.target.value ); countSeats();"
                     :key="indexRow + '-' + indexCol"
                     style="text-align: center;  resize: none; word-break: keep-all; vertical-align: top; font-size: 22px; font-weight: 600;"
                     :value="seatsTable[indexRow][indexCol]" @click="toggleGender(indexCol,indexRow)" placeholder="石原">
                   <!-- 3つ目以降のフォーム -->
-                  <input type="text" v-else :class="['seat', getColorBySeat(indexCol, indexRow)]"
+                  <input type="text" v-else :class="['seat', getColorBySeat(indexCol, indexRow), seatNameLengthClass(seatsTable[indexRow][indexCol])]"
                     :aria-label="(indexRow+1) + '行' + (indexCol+1) + '列 生徒名'"
                     @input="writeStudentName( indexCol, indexRow, $event.target.value ); countSeats();"
                     :key="indexRow + '-' + indexCol"
@@ -1585,7 +1618,7 @@
                            こうしないとSortableJSのswapでinputだけが入れ替わり、星が取り残されてしまう -->
                       <div class="sortable-item square" style="position: relative;">
                         <input type="text" class="sortable-item" readonly
-                          :class="['seat', getColorByNextSeat(nextSeatsTable[nextIndexRow][nextIndexCol], nextIndexCol, nextIndexRow)]"
+                          :class="['seat', getColorByNextSeat(nextSeatsTable[nextIndexRow][nextIndexCol], nextIndexCol, nextIndexRow), seatNameLengthClass(nextSeatsTable[nextIndexRow][nextIndexCol])]"
                           :aria-label="'席替え後 ' + (nextIndexRow+1) + '行' + (nextIndexCol+1) + '列'"
                           style="text-align: center;  resize: none; word-break: keep-all; vertical-align: top; font-size: 22px; font-weight: 600;"
                           :value="nextSeatsTable[nextIndexRow][nextIndexCol]">
@@ -2238,6 +2271,10 @@
           } else {
             return 'off-seats'
           }
+        },
+        seatNameLengthClass(name) { // 座席の文字を名前の文字数に応じて小さくするクラスを返す。4文字以上は座席の幅に収まらず見切れるため
+          const length = Array.from(name || '').length; // サロゲートペアの漢字も1文字と数える
+          return length >= 4 ? 'seat-name-' + Math.min(length, 7) : '';
         },
         isLeader(name) { // その生徒が班長かどうか。画面と印刷の両方の星表示で使う
           return name !== '' && this.leaderConditions.includes(name);

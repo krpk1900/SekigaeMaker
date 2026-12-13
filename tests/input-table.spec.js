@@ -370,4 +370,50 @@ test.describe('今の座席（入力テーブル）', () => {
       });
     });
   });
+
+  // 以前は座席の幅（PC 80px・スマホ 46px）に対して文字サイズが固定で、4文字以上の名前が見切れていた。
+  // 4文字以上は文字数に応じて文字を小さくし、3文字以下の見た目は変えない
+  test.describe('長い名前の表示', () => {
+
+    // 座席inputごとに、文字サイズと、文字が見切れているか（scrollWidth > clientWidth）を返す
+    async function seatTextFit(page, selector) {
+      return page.locator(selector).evaluateAll(els => els.filter(el => el.value).map(el => ({
+        name: el.value,
+        fontSize: getComputedStyle(el).fontSize,
+        clipped: el.scrollWidth > el.clientWidth,
+      })));
+    }
+
+    const NAMES = ['山田', '四十住', '長谷川太', '佐々木健太', '長谷川あいこ', '小鳥遊みなみ子'];
+
+    async function inputNamesAndShuffle(page) {
+      for (let i = 0; i < NAMES.length; i++) {
+        await seat(page, 1, i + 1).fill(NAMES[i]);
+      }
+      await page.evaluate(() => {
+        app.isAllDifferent = false;
+        app.changeSeats();
+      });
+      await expect.poll(() => page.locator('input.sortable-item').evaluateAll(els => els.filter(el => el.value).length)).toBe(NAMES.length);
+    }
+
+    test('PC幅：7文字までの名前が今の座席・席替え後のどちらでも見切れず、3文字以下は元の文字サイズのまま', async ({ page }) => {
+      await inputNamesAndShuffle(page);
+      for (const selector of [INPUT_SEATS, 'input.sortable-item']) {
+        const fits = await seatTextFit(page, selector);
+        expect(fits.filter(f => f.clipped), selector).toEqual([]);
+        for (const f of fits.filter(f => f.name.length <= 3)) expect(f.fontSize, f.name).toBe('22px');
+      }
+    });
+
+    test('スマホ幅：5文字までの名前が今の座席・席替え後のどちらでも見切れず、3文字以下は元の文字サイズのまま', async ({ page }) => {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await inputNamesAndShuffle(page);
+      for (const selector of [INPUT_SEATS, 'input.sortable-item']) {
+        const fits = await seatTextFit(page, selector);
+        expect(fits.filter(f => f.clipped && f.name.length <= 5), selector).toEqual([]);
+        for (const f of fits.filter(f => f.name.length <= 3)) expect(f.fontSize, f.name).toBe('13px');
+      }
+    });
+  });
 });
