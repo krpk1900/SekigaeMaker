@@ -2406,6 +2406,13 @@
           // 表示用テーブルを先にブランク化する。結果の反映はループ終了後の一括コピーなので、
           // 途中で例外が起きた場合に前回の結果が「新しい結果」のように残って見えるのを防ぐ
           this.resetNextSeatsTable();
+          // 席を1つ試すたびに使う索引を、席替えの開始時に1回だけ作る（条件や生徒は席替え中に変わらない）
+          this.nearPartnersByName = this.makePartnersByName(this.nearConditions);
+          this.farPartnersByName = this.makePartnersByName(this.farConditions);
+          this.firstIndexByName = new Map(); // 生徒名→studentsName上の最初の位置（同名の生徒は1人目。indexOf()と同じ）
+          this.studentsName.forEach((name, i) => {
+            if (!this.firstIndexByName.has(name)) this.firstIndexByName.set(name, i);
+          });
           let loopNum = 0; // changeSeats()の処理を指定された回数繰り返す際に制御する変数
           do {
             loopNum += 1;
@@ -2417,6 +2424,7 @@
             for (let i = 0; i < this.seatsSizeY; i++) {
               this.workNextSeatsTable.push(Array(this.seatsSizeX).fill(''));
             }
+            this.workSeatsByName = new Map(); // 生徒名→作業領域に配置済みの座席の一覧。配置済みの席を表の走査なしで引くための索引
             // 有効な座席のインデックスを複製、席替えの際にこの配列から破壊的にデータを取り出していく
             this.dupSeatsTableIndex = this.seatsTableIndex.slice(0);
             // 行条件ごとに、その範囲内の有効な座席のインデックスを集める。これも席替えの際に破壊的にデータを取り出していく
@@ -2484,7 +2492,7 @@
               topIndex = this.dupSeatsTableIndex.shift(); // 配列先頭のインデックスを再度取り出す
               triedSeatsNum += 1;
             }
-            this.workNextSeatsTable[topIndex[1]][topIndex[0]] = student.name; // 取り出したインデックスの位置に生徒名を保存
+            this.writeWorkSeat(student.name, topIndex); // 取り出したインデックスの位置に生徒名を保存
           })
         },
         shuffle(array) { // 配列をランダムにシャッフル（呼び出し元はすべて非リアクティブな素の配列なので、直接代入で入れ替える）
@@ -2518,7 +2526,7 @@
             (!this.isAllDifferent || this.checkDifferent(studentName, seat));
         },
         placeStudent(studentName, seat) { // 生徒を座標seatに配置し、以降の配置処理（行条件・近づける/離す・shuffleSeats）の対象から外す
-          this.workNextSeatsTable[seat[1]][seat[0]] = studentName;
+          this.writeWorkSeat(studentName, seat);
           this.removeSeat(this.dupSeatsTableIndex, seat);
           // 縦3列以下では前側と後ろ側の対象行が重なるため、すべての行条件の座席座標から削除する（しないと同じ席に上書き配置され生徒が消える）
           Object.values(this.rowSeatsIndex).forEach(seats => this.removeSeat(seats, seat));
@@ -2542,7 +2550,7 @@
           this.shuffle(this.dupSeatsTableIndex);
           this.dupNearFarStudentsName.forEach(dupNearFarStudentName => {
             const seat = this.takeSeatFor(dupNearFarStudentName, this.dupSeatsTableIndex);
-            this.workNextSeatsTable[seat[1]][seat[0]] = dupNearFarStudentName; // 取り出した座席に生徒名を保存
+            this.writeWorkSeat(dupNearFarStudentName, seat); // 取り出した座席に生徒名を保存
             // ここで配置した生徒はshuffleSeats()で配置する必要がないため、生徒名を削除する。
             // dupNearFarStudentsNameはこのループで回しているため、placeStudent()は使わない（ループ中に要素を消すと生徒を飛ばしてしまう）
             this.removeName(this.dupStudentsName, dupNearFarStudentName);
@@ -2663,72 +2671,63 @@
           const yAbs = Math.abs(p1[1] - p2[1]);
           return Math.max(xAbs, yAbs);
         },
+        makePartnersByName(conditions) { // [生徒A, 生徒B, 距離]の条件配列から、生徒名→相手と距離の一覧の索引を作る
+          // 席を1つ試すたびに条件配列の全件を見ると、条件が多いときに席替えが遅くなるため、席替えの開始時に1回だけ作る
+          const partnersByName = new Map();
+          const add = (name, partner, distance) => {
+            if (!partnersByName.has(name)) partnersByName.set(name, []);
+            partnersByName.get(name).push({ partner, distance });
+          };
+          conditions.forEach(condition => {
+            const distance = condition[2] + 1; // 距離、表記とのズレを修正するために+1
+            if (condition[0] !== '') add(condition[0], condition[1], distance);
+            if (condition[1] !== '' && condition[1] !== condition[0]) add(condition[1], condition[0], distance);
+          });
+          return partnersByName;
+        },
         checkNear(studentName, p) { // 引数の生徒を座標pに配置しても、近づける条件を満たすならtrue、満たさないならfalseを返す
-          let returnValue = true
-          this.nearConditions.forEach(nearConditionArray => {
-            if (nearConditionArray.includes(studentName)) { // もし引数の生徒が、近づける条件にいれば
-              // ----近づけたい生徒の名前を取得----
-              let nearStudentName
-              if (nearConditionArray.indexOf(studentName) === 0) {
-                nearStudentName = nearConditionArray[1]; // 引数の生徒と近づけたい生徒
-              } else if (nearConditionArray.indexOf(studentName) === 1) {
-                nearStudentName = nearConditionArray[0]; // 引数の生徒と近づけたい生徒
-              }
-              // ----ここまで----
-              const distance = nearConditionArray[2] + 1; // 距離、表記とのズレを修正するために+1
-              const nearStudentPosition = this.getPositionFromWorkNextSeatsTable(nearStudentName); // すでに配置されていればその座標、まだ配置されてなければfalse
-              if (nearStudentPosition === false) return; // 相手がまだ配置されていなければ、ここでは距離を判定しない（相手を配置する際に改めてチェックされる）
-              if (this.maxDistance(p, nearStudentPosition) > distance) { // 距離のmaxが条件distanceより上なら返り値をfalseに更新
-                returnValue = false;
-              }
-            }
-          })
-          return returnValue;
+          return (this.nearPartnersByName.get(studentName) || []).every(({ partner, distance }) => {
+            const partnerPosition = this.getPositionFromWorkNextSeatsTable(partner); // すでに配置されていればその座標、まだ配置されてなければfalse
+            if (partnerPosition === false) return true; // 相手がまだ配置されていなければ、ここでは距離を判定しない（相手を配置する際に改めてチェックされる）
+            return !(this.maxDistance(p, partnerPosition) > distance); // 距離のmaxが条件distanceより上なら満たさない（distanceが数値でないときは満たす扱い。従来と同じ）
+          });
         },
         checkFar(studentName, p) { // 引数の生徒を座標pに配置しても、離す条件を満たすならtrue、満たさないならfalseを返す
-          let returnValue = true
-          this.farConditions.forEach(farConditionArray => {
-            if (farConditionArray.includes(studentName)) { // もし引数の生徒が、離す条件にいれば
-              // ----離す生徒の名前を取得----
-              let farStudentName
-              if (farConditionArray.indexOf(studentName) === 0) {
-                farStudentName = farConditionArray[1]; // 引数の生徒と離す生徒
-              } else if (farConditionArray.indexOf(studentName) === 1) {
-                farStudentName = farConditionArray[0]; // 引数の生徒と離す生徒
-              }
-              // ----ここまで----
-              const distance = farConditionArray[2] + 1; // 距離、表記とのズレを修正するために+1
-              const farStudentPosition = this.getPositionFromWorkNextSeatsTable(farStudentName); // すでに配置されていればその座標、まだ配置されてなければfalse
-              if (farStudentPosition === false) return; // 相手がまだ配置されていなければ、ここでは距離を判定しない（相手を配置する際に改めてチェックされる）
-              if (this.maxDistance(p, farStudentPosition) < distance) { // 距離のminが条件distanceより下なら返り値をfalseに更新
-                returnValue = false;
-              }
-            }
-          })
-          return returnValue;
+          return (this.farPartnersByName.get(studentName) || []).every(({ partner, distance }) => {
+            const partnerPosition = this.getPositionFromWorkNextSeatsTable(partner); // すでに配置されていればその座標、まだ配置されてなければfalse
+            if (partnerPosition === false) return true; // 相手がまだ配置されていなければ、ここでは距離を判定しない（相手を配置する際に改めてチェックされる）
+            return !(this.maxDistance(p, partnerPosition) < distance); // 距離のmaxが条件distanceより下なら満たさない（distanceが数値でないときは満たす扱い。従来と同じ）
+          });
         },
         checkGender(studentName, p) { // 引数の生徒を座標pに配置したとき、性別の条件を満たすならtrue、満たさないならfalseを返す
-          const genderIndex = this.studentsName.indexOf(studentName);
+          const genderIndex = this.firstIndexByName.get(studentName);
           const currentGender = this.genderArray[genderIndex]; // 引数の生徒の性別
           const nextGender = this.genderTable[p[1]][p[0]]; // 性別テーブルに記憶している性別
           return currentGender === nextGender;
         },
         checkDifferent(studentName, p) { // 引数の生徒を座標pに配置したとき、現在の座席と異なっているならtrue、現在の座席と同じならfalseを返す
-          const studentIndex = this.studentsName.indexOf(studentName);
+          const studentIndex = this.firstIndexByName.get(studentName);
           const currentIndex = this.seatsTableIndex[studentIndex];
           return !isSameSeat(currentIndex, p);
         },
+        writeWorkSeat(studentName, seat) { // 席替え後座席テーブル（計算用の作業領域）の座標seatに生徒名を書き込み、索引も更新する
+          const previousName = this.workNextSeatsTable[seat[1]][seat[0]];
+          if (previousName !== '') { // 既に別の生徒が書かれた席なら、その生徒の索引から席を外す（上書きされた生徒は表から消えるため）
+            const previousSeats = this.workSeatsByName.get(previousName);
+            previousSeats.splice(previousSeats.findIndex(s => isSameSeat(s, seat)), 1);
+            if (previousSeats.length === 0) this.workSeatsByName.delete(previousName);
+          }
+          this.workNextSeatsTable[seat[1]][seat[0]] = studentName;
+          if (!this.workSeatsByName.has(studentName)) this.workSeatsByName.set(studentName, []);
+          this.workSeatsByName.get(studentName).push([seat[0], seat[1]]);
+        },
         getPositionFromWorkNextSeatsTable(studentName) { // 引数の生徒が席替え後座席テーブル（計算用の作業領域）にすでにいればその座標を、いなければfalseを返す
-          let nextSeatsRowNum = 0; // 行インデックス、y座標
-          let returnValue = false; // 返す値の初期値をfalse
-          this.workNextSeatsTable.forEach(nextSeatsRow => {
-            if (nextSeatsRow.includes(studentName)) {
-              const nextSeatsColNum = nextSeatsRow.indexOf(studentName);
-              returnValue = [nextSeatsColNum, nextSeatsRowNum]; // 返す値を座標で更新
-            }
-            nextSeatsRowNum += 1;
-          })
-          return returnValue;
+          // 近づける/離すの判定のたびに呼ばれるため、表を走査せずwriteWorkSeat()で作った索引から引く
+          const seats = this.workSeatsByName.get(studentName);
+          if (!seats) return false;
+          // 同名の生徒が複数配置済みのときは、表を上から走査していたときと同じく「最も下の行のうち、最も左の席」を返す
+          const found = seats.reduce((best, seat) => (seat[1] > best[1] || (seat[1] === best[1] && seat[0] < best[0])) ? seat : best);
+          return [found[0], found[1]];
         },
         makeGenderTable() { // genderTableを作成
           this.genderTable = []
@@ -2912,12 +2911,17 @@
           };
           list.push({ id: id, name: name, savedAt: new Date().toISOString() });
           // 容量超過やストレージを使えない設定のときは書き込めないので、ダイアログを開いたままエラーを表示する。
-          // 一覧に載らない本体が残らないよう、一覧の書き込みに失敗したら書き込んだ本体を消す
-          // （上書き時は元の本体も消えるが、一覧にあって本体が無い項目は復元を押しても何も起きないだけで済む）
+          // 一覧の書き込みに失敗したら、本体を書き込む前の状態に戻す（新規保存なら消し、上書きなら元の本体を書き戻す）。
+          // 一覧に載らない本体が残ったり、上書きに失敗しただけで保存済みの結果が消えたりしないようにするため
           const dataKey = 'sekigae_data_' + id;
+          const previousData = readStorage(dataKey);
           let isSaved = writeStorage(dataKey, JSON.stringify(data));
           if (isSaved && !writeStorage('sekigae_saved_list', JSON.stringify(list))) {
-            removeStorage(dataKey);
+            if (previousData === null) {
+              removeStorage(dataKey);
+            } else {
+              writeStorage(dataKey, previousData);
+            }
             isSaved = false;
           }
           if (!isSaved) {
@@ -3035,6 +3039,10 @@
         this.dupStudentsName = []; // 生徒の名前配列の複製、席替えの際に破壊的にデータを取り出していく
         this.dupNearFarStudentsName = []; // 近づける/離す生徒の名前の複製
         this.rowSeatsIndex = {}; // 行条件（ROW_CONDITIONSのkey）ごとの、範囲内の有効な座席のインデックス。席替えの際に破壊的にデータを取り出していく
+        this.workSeatsByName = new Map(); // workNextSeatsTableの生徒名→座席の索引（writeWorkSeat()で更新する）
+        this.nearPartnersByName = new Map(); // 近づける条件の生徒名→相手と距離の索引（changeSeats()の開始時に作る）
+        this.farPartnersByName = new Map(); // 離す条件の生徒名→相手と距離の索引（changeSeats()の開始時に作る）
+        this.firstIndexByName = new Map(); // 生徒名→studentsName上の最初の位置（changeSeats()の開始時に作る）
         this.workNextSeatsTable = []; // 席替え後座席テーブルの計算用作業領域。changeSeats()内で毎回作り直し、結果を最後に一度だけnextSeatsTableへ反映する
         this.restartFlag = false; // 条件を満たしていないとき、changeSeats()の最初からリスタートする制御用フラグ
 
