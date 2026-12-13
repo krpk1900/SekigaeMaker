@@ -456,9 +456,10 @@ test.describe('レスポンシブレイアウト', () => {
   }
 
   // 席替え・コピペで入力・結果を復元を1行に並べる意図（CSSコメント）の検証。
-  // スマホ最小幅付近（375px）は下の fixme で別扱い
-  for (const width of [414, 600, 768, 1280, 1920]) {
-    test(`${width}px：サイドバー下部の席替え・コピペで入力・結果を復元が1行に並ぶ`, async ({ page }) => {
+  // 以前は360px・375px（Android・iPhone SE等）でサイドバー幅に収まらず「結果を復元」が2行目に折り返していた。
+  // 1行に詰めたときにNEWバッジがサイドバーの外で切れていないことも確認する
+  for (const width of [360, 375, 414, 600, 768, 1280, 1920]) {
+    test(`${width}px：サイドバー下部の席替え・コピペで入力・結果を復元が1行に並び、NEWバッジが切れない`, async ({ page }) => {
       await loadReady(page, width);
       if (width < 1440) await openDrawer(page);
       const sticky = page.locator('.sidebar-bottom-sticky');
@@ -467,23 +468,15 @@ test.describe('レスポンシブレイアウト', () => {
         tops.push((await box(sticky.getByRole('button', { name }))).y);
       }
       expect(Math.max(...tops) - Math.min(...tops), `ボタンのtop: ${tops.join(', ')}`).toBeLessThan(4);
+
+      const drawer = await box(page.locator('.v-navigation-drawer'));
+      const drawerRight = drawer.x + drawer.width;
+      for (const badge of await sticky.locator(':scope > .v-btn .new-badge').all()) {
+        const b = await box(badge);
+        expect(b.x + b.width, 'NEWバッジの右端がサイドバー内').toBeLessThanOrEqual(drawerRight);
+      }
     });
   }
-
-  // 仕様か怪しい挙動：CSSコメント（@media max-width:600px の .sidebar-bottom-sticky .v-btn）は
-  // 「席替え・コピペで入力・結果を復元の3ボタンを1行に収める」意図だが、375px（iPhone SE等）では
-  // サイドバー幅95%=356pxに収まらず「結果を復元」が2行目に折り返す（macOS chromiumで確認、
-  // 必要幅はフォント依存）。再現：375px幅で条件パネルを開き、3ボタンのtopを比較する。
-  test.fixme('375px：サイドバー下部の3ボタンが1行に並ぶ', async ({ page }) => {
-    await loadReady(page, 375);
-    await openDrawer(page);
-    const sticky = page.locator('.sidebar-bottom-sticky');
-    const tops = [];
-    for (const name of [/席替え/, /コピペで入力/, /結果を復元/]) {
-      tops.push((await box(sticky.getByRole('button', { name }))).y);
-    }
-    expect(Math.max(...tops) - Math.min(...tops)).toBeLessThan(4);
-  });
 
   test('リサイズでブレークポイントをまたぐとサイドバー幅が更新され、開閉状態は保たれる', async ({ page }) => {
     await loadReady(page, 1440);

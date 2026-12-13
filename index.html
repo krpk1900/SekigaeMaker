@@ -394,6 +394,34 @@
 
     }
 
+    /* 幅400px以下（iPhone SE・Android の360px等）では、サイドバー（画面幅の95%）に
+       席替え・コピペで入力・結果を復元の3ボタンが収まらず「結果を復元」が2行目に折り返すため、
+       ボタンの間隔と左右の余白をさらに詰める。それより広い画面の見た目は変えない */
+    @media screen and (max-width:400px) {
+      .sidebar-bottom-sticky .v-btn {
+        margin-right: 6px !important;
+        padding: 0 3px !important;
+      }
+
+      /* 行末のボタンの右マージンも行幅に数えられて折り返しの原因になるため外す */
+      .sidebar-bottom-sticky .v-btn:last-of-type {
+        margin-right: 0 !important;
+      }
+
+      /* アイコンと文字の間隔も詰める（サイドバー上部のボタンと同様）。
+         左は詰めた余白（3px）に合わせ、元の余白5px・左-5pxと同じくアイコンをボタン左端に揃える */
+      .sidebar-bottom-sticky .v-btn .icon {
+        margin-left: -3px;
+        margin-right: 4px;
+      }
+
+      /* 1行に並べると「結果を復元」が画面右端近くまで来て、右へ18pxはみ出すNEWバッジが
+         サイドバーの外で切れるため、はみ出しを小さくする（2つのバッジの位置は揃える） */
+      .sidebar-bottom-sticky .new-badge {
+        right: -6px;
+      }
+    }
+
     @media screen and (min-width:601px) and (max-width:1020px) {
 
       /* タブレット縦 */
