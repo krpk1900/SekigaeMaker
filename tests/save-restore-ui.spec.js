@@ -723,3 +723,53 @@ test.describe('壊れた保存データ', () => {
     await expect(dialog(page, '結果を復元')).toContainText('保存されたデータはありません');
   });
 });
+
+// Safariのプライベートモードやストレージを禁止した端末では、localStorageに触れただけで例外になる。
+// 以前は起動時（新機能モーダルの既読チェック）に例外が出て新機能モーダルが出ず、
+// 保存を押しても例外で処理が止まり、ダイアログが開いたまま何のメッセージも出なかった
+test.describe('localStorageが使えない環境', () => {
+  test('localStorageが例外を投げても起動・席替えができ、保存はエラーを表示してダイアログを閉じない', async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+    await page.addInitScript(() => {
+      const deny = () => { throw new DOMException('The operation is insecure.', 'SecurityError'); };
+      Storage.prototype.getItem = deny;
+      Storage.prototype.setItem = deny;
+      Storage.prototype.removeItem = deny;
+    });
+    await page.goto(INDEX_HTML, { waitUntil: 'networkidle' });
+    expect(await page.evaluate(() => typeof app !== 'undefined' && app._isMounted)).toBe(true);
+    await page.evaluate(() => { app.landing = false; });
+    // 既読フラグを読めないので新機能モーダルは出るが、閉じれば操作できる
+    await page.evaluate(() => { app.showNewFeatureModal = false; });
+    await expect(page.locator('.v-dialog--active')).toHaveCount(0);
+    await prepareResult(page);
+
+    await saveViaUi(page, '保存できない');
+    const d = dialog(page, '結果を保存');
+    await expect(d).toBeVisible();
+    await expect(d).toContainText('保存できませんでした');
+
+    // 復元ダイアログも開ける（一覧は0件扱い）
+    await d.getByRole('button', { name: 'キャンセル' }).click();
+    await clickRestoreButton(page);
+    await expect(dialog(page, '結果を復元')).toContainText('保存されたデータはありません');
+    expect(errors).toEqual([]);
+  });
+
+  test('一覧の書き込みだけ失敗したときは、本体も残さずエラーを表示する', async ({ page }) => {
+    await openApp(page);
+    await prepareResult(page);
+    await page.evaluate(() => {
+      const original = Storage.prototype.setItem;
+      Storage.prototype.setItem = function (key, value) {
+        if (key === 'sekigae_saved_list') throw new DOMException('quota', 'QuotaExceededError');
+        return original.call(this, key, value);
+      };
+    });
+    await saveViaUi(page, '容量不足');
+    await expect(dialog(page, '結果を保存')).toContainText('保存できませんでした');
+    const keys = await page.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith('sekigae_')));
+    expect(keys).toEqual([]);
+  });
+});

@@ -101,10 +101,7 @@
       .save-btn-container-tb {
         display: none;
       }
-    }
 
-
-    @media screen and (min-width:1440px) {
       .pc-only {
         display: block;
       }
@@ -183,7 +180,7 @@
       }
 
       /* スマホでは各所のボタン（一括入力・使い方/デモデータ・席替え/コピペ/復元・保存/印刷）を
-         共通のコンパクトサイズに統一する（インラインstyleやVuetifyのサイズ指定に勝つため!important）。
+         共通のコンパクトサイズに統一する（Vuetifyのサイズ指定や後方の.action-btnに勝つため!important）。
          margin・paddingは配置の都合が異なるため各ボタンのルールで個別に指定する */
       .bulk-input-btn,
       .v-navigation-drawer .sidebar-top-btn,
@@ -224,7 +221,7 @@
         height: 46px;
         width: 46px;
         border-width: 2px;
-        font-size: 13px !important;
+        font-size: 13px;
       }
 
       /* 縮小した座席（内側の高さ 46px - 枠線2px×2 = 42px）でも上下中央に置く */
@@ -240,20 +237,20 @@
       .grid-layout textarea.seat.seat-lines-3 {
         line-height: 13px;
         padding-top: 1px; /* (42 - 13×3) / 2 を切り捨て */
-        font-size: 11px !important;
+        font-size: 11px;
       }
 
       .grid-layout .seat.seat-chars-4 {
-        font-size: 10px !important;
+        font-size: 10px;
       }
 
       .grid-layout .seat.seat-chars-5 {
-        font-size: 8px !important;
+        font-size: 8px;
       }
 
       .grid-layout .seat.seat-chars-6,
       .grid-layout .seat.seat-chars-7 {
-        font-size: 7px !important;
+        font-size: 7px;
       }
 
       .grid-layout .square {
@@ -283,13 +280,13 @@
       /* 縮小した座席では2行以上の名前が座席の幅いっぱいになり、角に星を置く余白がない。
          班長の座席だけ文字を少し小さくして下に寄せ、上に星の余白を作る */
       .grid-layout textarea.seat.seat-leader.seat-lines-2 {
-        font-size: 11px !important;
+        font-size: 11px;
         line-height: 14px;
         padding-top: 9px; /* 星（9px）の下から：9 + 14×2 = 37 ≦ 42 */
       }
 
       .grid-layout textarea.seat.seat-leader.seat-lines-3 {
-        font-size: 10px !important;
+        font-size: 10px;
         line-height: 11px;
         padding-top: 8px; /* 星（7px）の下から：8 + 11×3 = 41 ≦ 42 */
       }
@@ -486,18 +483,12 @@
         grid-template-rows: 115px;
       }
 
-      .left-card-margin-large {
-        margin: 0 10px 10px 10px;
-      }
-
+      .left-card-margin-large,
       .left-card-margin-small {
         margin: 0 10px 10px 10px;
       }
 
-      .right-card-margin-large {
-        margin: 10px 10px 0 10px;
-      }
-
+      .right-card-margin-large,
       .right-card-margin-small {
         margin: 10px 10px 0 10px;
       }
@@ -512,52 +503,20 @@
         grid-template-rows: 115px;
       }
 
-      .left-card-margin-large {
-        margin: 0 100px 10px 100px;
-      }
-
+      .left-card-margin-large,
       .left-card-margin-small {
         margin: 0 100px 10px 100px;
       }
 
-      .right-card-margin-large {
-        margin: 10px 100px 0 100px;
-      }
-
+      .right-card-margin-large,
       .right-card-margin-small {
         margin: 10px 100px 0 100px;
       }
     }
 
-    @media screen and (min-width:1440px) and (max-width:1904px) {
+    @media screen and (min-width:1440px) {
 
-      /* PC(lg) */
-      .grid-layout {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 70px;
-        grid-template-rows: 115px;
-      }
-
-      .left-card-margin-large {
-        margin: 0 20px 0 40px;
-      }
-
-      .left-card-margin-small {
-        margin: 0 3px 0 6px;
-      }
-
-      .right-card-margin-large {
-        margin: 0 40px 0 20px;
-      }
-
-      .right-card-margin-small {
-        margin: 0 6px 0 3px;
-      }
-    }
-
-    @media screen and (min-width:1905px) {
-
-      /* PC(xl) */
+      /* PC */
       .grid-layout {
         display: grid;
         grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 70px;
@@ -590,11 +549,6 @@
       grid-template-columns: 1fr 1fr;
     }
 
-    .dialogs-grid-layout {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr 1fr;
-    }
-
     li {
       text-align: center;
       list-style: none;
@@ -609,45 +563,16 @@
       margin: 13px 0;
     }
 
-    .demo-btn {
-      background: #c3c3c3;
-    }
-
     .closed-btn {
       background: #B82E73;
-    }
-
-    .tutorial-btn {
-      background: #c3c3c3;
     }
 
     .v-btn {
       border-radius: 12px;
     }
 
-    .right {
-      float: right;
-    }
-
-    /* サイドバー内のセレクトボックス */
-    .v-text-field.v-text-field--enclosed {
-      margin-right: 10px;
-    }
-
     .expansion-panels {
       margin-bottom: 12px;
-    }
-
-    .nested-expansion-panel {
-      background-color: #fbfbfb;
-    }
-
-    .change-seats-button {
-      margin-top: 10px;
-    }
-
-    .on-seats {
-      background: mediumaquamarine;
     }
 
     .male-seats {
@@ -677,8 +602,12 @@
        自動では折り返さず（wrap="off"）、長い行は文字を小さくして収める */
     textarea.seat {
       font-family: inherit;
+      font-size: 22px;
+      font-weight: 600;
       padding: 0;
       overflow: hidden;
+      resize: none;
+      vertical-align: top;
       line-height: 74px; /* 1行：行の高さ＝内側の高さで中央 */
     }
 
@@ -690,24 +619,24 @@
     textarea.seat.seat-lines-3 {
       line-height: 22px;
       padding-top: 4px; /* (74 - 22×3) / 2 */
-      font-size: 18px !important;
+      font-size: 18px;
     }
 
-    /* 1行の文字数が4文字以上は座席の幅に収まらないため、文字を小さくする（インラインstyleに勝つため!important） */
+    /* 1行の文字数が4文字以上は座席の幅に収まらないため、文字を小さくする */
     .seat.seat-chars-4 {
-      font-size: 17px !important;
+      font-size: 17px;
     }
 
     .seat.seat-chars-5 {
-      font-size: 14px !important;
+      font-size: 14px;
     }
 
     .seat.seat-chars-6 {
-      font-size: 12px !important;
+      font-size: 12px;
     }
 
     .seat.seat-chars-7 {
-      font-size: 10px !important;
+      font-size: 10px;
     }
 
     .seats-scroll-container {
@@ -794,10 +723,6 @@
       display: none;
     }
 
-    .cursor-pointer {
-      cursor: pointer;
-    }
-
     /* v-checkboxのテキストカラー */
     .theme--light.v-label {
       color: rgba(0, 0, 0, 0.75);
@@ -867,6 +792,7 @@
       margin: 25px 0 25px 0;
     }
 
+    /* サイドバー内のセレクトボックス */
     .v-text-field.v-text-field--enclosed {
       margin: 0px 5px -20px;
     }
@@ -886,6 +812,40 @@
     .introjs-tooltip {
       min-width: 400px;
       max-width: 400px;
+    }
+
+    /* 画面の主要なボタン（保存・印刷・使い方・デモデータ・席替えなど）の文字。
+       Vuetifyのサイズ指定（.v-btn.v-size--x-large等）に勝つため.v-btnと重ねて詳細度を上げる */
+    .v-btn.action-btn {
+      font-size: 20px;
+      font-weight: 900;
+    }
+
+    /* 行条件・班長の入力欄（セレクト＋削除ボタン）を横に並べる1項目 */
+    .row-condition-item {
+      display: inline-flex;
+      align-items: center;
+      margin: 0 26px 6px 0;
+    }
+
+    /* サイドバー最下部のリンク・著作権表記。Vuetifyのリンク色（.v-application a）に勝つため詳細度を上げる */
+    .v-application .footer-link {
+      color: #777777;
+      font-size: 15px;
+    }
+
+    /* ダイアログの見出し。×ボタンを右に回り込ませるため、Vuetifyのflexをやめてブロックにする */
+    .v-card__title.dialog-title {
+      display: block;
+    }
+
+    .dialog-close {
+      float: right;
+    }
+
+    /* 更新情報の1行（日付＋内容）。内容の\nは改行として表示する */
+    .update-history-item {
+      white-space: pre-line;
     }
 
     /* ボタン右上に浮かせる「NEW」バッジ */
@@ -1091,13 +1051,12 @@
           </h1>
         </header>
         <div class="pc-only save-btn-container">
-          <v-btn elevation="2" x-large color="#0c9ea8" dark @click="openSaveDialog()"
-            style="font-size: 20px; font-weight: 900;">
+          <v-btn class="action-btn" elevation="2" x-large color="#0c9ea8" dark @click="openSaveDialog()">
             <span class="new-badge" style="right: -32px;">NEW</span>
             <v-icon left>mdi-content-save</v-icon>結果を保存
           </v-btn>
-          <v-btn elevation="2" x-large color="#0c9ea8" dark @click="printSeats()"
-            style="font-size: 20px; font-weight: 900; margin-left: 20px; margin-right: 80px;">
+          <v-btn class="action-btn" elevation="2" x-large color="#0c9ea8" dark @click="printSeats()"
+            style="margin-left: 20px; margin-right: 80px;">
             <span class="new-badge" style="right: -32px;">NEW</span>
             <v-icon left>mdi-printer</v-icon>印刷
           </v-btn>
@@ -1118,19 +1077,19 @@
                   <h2 style="font-size: 40px; color: #555555; display: inline-block;" class="condition-title"><v-icon
                       color="#0c9ea8" style="font-size: 52px;">mdi-file-document-box-plus-outline</v-icon>条件</h2>
                   <!-- 使い方ボタン -->
-                  <v-btn elevation="2" large color="#0c9ea8" class="tutorial-btn sidebar-top-btn" dark
+                  <v-btn elevation="2" large color="#0c9ea8" class="tutorial-btn sidebar-top-btn action-btn" dark
                     @click="startTutorial();"
-                    style="font-size: 20px; font-weight: 900; margin: -20px 0 0 20px; padding-right: 15px;">
+                    style="margin: -20px 0 0 20px; padding-right: 15px;">
                     <v-icon class="icon" style="padding-top: 4px;">mdi-magnify</v-icon>使い方
                   </v-btn>
                   <!-- デモデータのセットボタン -->
-                  <v-btn elevation="2" large color="#0c9ea8" class="demo-btn sidebar-top-btn" dark
+                  <v-btn elevation="2" large color="#0c9ea8" class="demo-btn sidebar-top-btn action-btn" dark
                     @click="setDemoData(); hideSidebarOnlyTB();"
-                    style="font-size: 20px; font-weight: 900; margin: -20px 0 0 10px; padding-right: 15px;">
+                    style="margin: -20px 0 0 10px; padding-right: 15px;">
                     <v-icon class="icon">mdi-pencil</v-icon>デモデータ
                   </v-btn>
                   <!-- 座席数を指定するエクスパンションパネル -->
-                  <v-expansion-panels accordion class="expansion-panels" :value="isOpenSeatNumPanel" data-step="1"
+                  <v-expansion-panels accordion class="expansion-panels" :value="panelValue('seatNum')" data-step="1"
                     data-position="left" data-title="1. 全体の座席数を決める！" data-tooltip-class="sp-tooltip-center"
                     data-intro="まず全体の座席数を指定します。<br>37人のようにちょうど長方形にならない場合は、6×7のように余裕をもって指定することで対応できます。">
                     <v-expansion-panel>
@@ -1156,7 +1115,7 @@
                   </v-expansion-panels>
                   <span data-intro="席替えの際に考える条件を入力します。" data-title="3. 条件を入力！" data-step="3" data-position="left">
                     <!-- 前後で指定するエクスパンションパネル -->
-                    <v-expansion-panels accordion class="expansion-panels" :value="isOpenFrontBackPanel">
+                    <v-expansion-panels accordion class="expansion-panels" :value="panelValue('frontBack')">
                       <v-expansion-panel class="expansion-panel">
                         <v-expansion-panel-header><v-icon color="#0c9ea8"
                             class="icon">mdi-sort-ascending</v-icon>前後で指定する</v-expansion-panel-header>
@@ -1166,8 +1125,8 @@
                             <v-expansion-panel style="background-color: #fbfbfb;">
                               <v-expansion-panel-header>最前列</v-expansion-panel-header>
                               <v-expansion-panel-content>
-                                <span v-for="(frontCondition, frontIndex) in frontConditions"
-                                  style="display: inline-flex; align-items: center; margin: 0 26px 6px 0;">
+                                <span v-for="(frontCondition, frontIndex) in frontConditions" :key="frontIndex"
+                                  class="row-condition-item">
                                   <v-select :items="rowConditionsStudentsName" placeholder="Aさん" outlined hide-details
                                     style="width:190px; margin-bottom: 0;" v-model="frontConditions[frontIndex]"
                                     @change="createNewFrontConditions" no-data-text="座席に生徒名が入力されていません"></v-select>
@@ -1181,8 +1140,8 @@
                             <v-expansion-panel style="background-color: #fbfbfb;">
                               <v-expansion-panel-header>前2列</v-expansion-panel-header>
                               <v-expansion-panel-content>
-                                <span v-for="(frontTwoRowsCondition, frontTwoRowsIndex) in frontTwoRowsConditions"
-                                  style="display: inline-flex; align-items: center; margin: 0 26px 6px 0;">
+                                <span v-for="(frontTwoRowsCondition, frontTwoRowsIndex) in frontTwoRowsConditions" :key="frontTwoRowsIndex"
+                                  class="row-condition-item">
                                   <v-select :items="rowConditionsStudentsName" placeholder="Aさん" outlined hide-details
                                     style="width:190px; margin-bottom: 0;"
                                     v-model="frontTwoRowsConditions[frontTwoRowsIndex]"
@@ -1199,8 +1158,8 @@
                             <v-expansion-panel style="background-color: #fbfbfb;">
                               <v-expansion-panel-header>後ろ2列</v-expansion-panel-header>
                               <v-expansion-panel-content>
-                                <span v-for="(backTwoRowsCondition, backTwoRowsIndex) in backTwoRowsConditions"
-                                  style="display: inline-flex; align-items: center; margin: 0 26px 6px 0;">
+                                <span v-for="(backTwoRowsCondition, backTwoRowsIndex) in backTwoRowsConditions" :key="backTwoRowsIndex"
+                                  class="row-condition-item">
                                   <v-select :items="rowConditionsStudentsName" placeholder="Aさん" outlined hide-details
                                     style="width:190px; margin-bottom: 0;"
                                     v-model="backTwoRowsConditions[backTwoRowsIndex]"
@@ -1216,8 +1175,8 @@
                             <v-expansion-panel style="background-color: #fbfbfb;">
                               <v-expansion-panel-header>最後列</v-expansion-panel-header>
                               <v-expansion-panel-content>
-                                <span v-for="(backCondition, backIndex) in backConditions"
-                                  style="display: inline-flex; align-items: center; margin: 0 26px 6px 0;">
+                                <span v-for="(backCondition, backIndex) in backConditions" :key="backIndex"
+                                  class="row-condition-item">
                                   <v-select :items="rowConditionsStudentsName" placeholder="Aさん" outlined hide-details
                                     style="width:190px; margin-bottom: 0;" v-model="backConditions[backIndex]"
                                     @change="createNewBackConditions" no-data-text="座席に生徒名が入力されていません"></v-select>
@@ -1232,12 +1191,12 @@
                       </v-expansion-panel>
                     </v-expansion-panels>
                     <!-- 特定の座席に固定するエクスパンションパネル -->
-                    <v-expansion-panels accordion class="expansion-panels" :value="isOpenPlaceFixPanel">
+                    <v-expansion-panels accordion class="expansion-panels" :value="panelValue('placeFix')">
                       <v-expansion-panel>
                         <v-expansion-panel-header><v-icon color="#0c9ea8"
                             class="icon">mdi-target-variant</v-icon>特定の座席に固定する</v-expansion-panel-header>
                         <v-expansion-panel-content>
-                          <div v-for="(fixCondition, fixIndex) in fixConditions">
+                          <div v-for="(fixCondition, fixIndex) in fixConditions" :key="fixIndex">
                             <v-select :items="studentsName" placeholder="Aさん" outlined
                               style="width:185px; display: inline-block" v-model="fixConditions[fixIndex][0]"
                               @change="createNewFixConditions" no-data-text="座席に生徒名が入力されていません"></v-select>
@@ -1257,12 +1216,12 @@
                       </v-expansion-panel>
                     </v-expansion-panels>
                     <!-- 近づける生徒のエクスパンションパネル -->
-                    <v-expansion-panels accordion class="expansion-panels" :value="isOpenNearPanel">
+                    <v-expansion-panels accordion class="expansion-panels" :value="panelValue('near')">
                       <v-expansion-panel>
                         <v-expansion-panel-header><v-icon color="#0c9ea8"
                             class="icon">mdi-arrow-collapse</v-icon>生徒同士を近づける</v-expansion-panel-header>
                         <v-expansion-panel-content>
-                          <div v-for="(nearCondition, nearIndex) in nearConditions">
+                          <div v-for="(nearCondition, nearIndex) in nearConditions" :key="nearIndex">
                             <v-select :items="studentsName" placeholder="Aさん" outlined
                               style="width:185px; display: inline-block" v-model="nearConditions[nearIndex][0]"
                               @change="createNewNearConditions" no-data-text="座席に生徒名が入力されていません"></v-select>
@@ -1283,12 +1242,12 @@
                       </v-expansion-panel>
                     </v-expansion-panels>
                     <!-- 離す生徒のエクスパンションパネル -->
-                    <v-expansion-panels accordion class="expansion-panels" :value="isOpenFarPanel">
+                    <v-expansion-panels accordion class="expansion-panels" :value="panelValue('far')">
                       <v-expansion-panel>
                         <v-expansion-panel-header><v-icon color="#0c9ea8"
                             class="icon">mdi-arrow-expand</v-icon>生徒同士を離す</v-expansion-panel-header>
                         <v-expansion-panel-content>
-                          <div v-for="(farCondition, farIndex) in farConditions">
+                          <div v-for="(farCondition, farIndex) in farConditions" :key="farIndex">
                             <v-select :items="studentsName" placeholder="Aさん" outlined
                               style="width:185px; display: inline-block" v-model="farConditions[farIndex][0]"
                               @change="createNewFarConditions" no-data-text="座席に生徒名が入力されていません"></v-select>
@@ -1309,14 +1268,14 @@
                       </v-expansion-panel>
                     </v-expansion-panels>
                     <!-- 班長を指定するエクスパンションパネル -->
-                    <v-expansion-panels accordion class="expansion-panels" :value="isOpenLeaderPanel">
+                    <v-expansion-panels accordion class="expansion-panels" :value="panelValue('leader')">
                       <v-expansion-panel>
                         <v-expansion-panel-header><v-icon color="#0c9ea8"
                             class="icon">mdi-account-star</v-icon>班長を指定する</v-expansion-panel-header>
                         <v-expansion-panel-content>
-                          <template v-if="groupSizeX !== 'なし' && groupSizeY !== 'なし'">
-                            <span v-for="(leaderCondition, leaderIndex) in leaderConditions"
-                              style="display: inline-flex; align-items: center; margin: 0 26px 6px 0;">
+                          <template v-if="hasGroups">
+                            <span v-for="(leaderCondition, leaderIndex) in leaderConditions" :key="leaderIndex"
+                              class="row-condition-item">
                               <v-select :items="leaderStudentsName" placeholder="班長のAさん" outlined hide-details
                                 style="width:190px; margin-bottom: 0;" v-model="leaderConditions[leaderIndex]"
                                 @change="createNewLeaderConditions" no-data-text="座席に生徒名が入力されていません"></v-select>
@@ -1342,21 +1301,21 @@
                   <!-- 下部ブロック（スクロールしても画面下部に表示され続ける）。stickyで固定するため、サイドバー内の最後の要素に置くこと -->
                   <div class="sidebar-bottom-sticky">
                     <!-- 席替えボタン -->
-                    <v-btn elevation="2" x-large color="#FFFFFF" class="open-btn" text @click="changeSeatsProcess();"
-                      style="font-size: 20px; font-weight: 900;" data-intro="席替えボタンを押すと座席が移動します。" data-title="4. 席替え！"
+                    <v-btn elevation="2" x-large color="#FFFFFF" class="open-btn action-btn" text @click="changeSeatsProcess();"
+                      data-intro="席替えボタンを押すと座席が移動します。" data-title="4. 席替え！"
                       data-position="left" data-step="4" data-tooltip-class="sp-tooltip-center">
                       <v-icon class="icon">mdi-sync</v-icon>席替え
                     </v-btn>
                     <!-- Excelペーストボタン -->
-                    <v-btn elevation="2" x-large color="#0c9ea8" class="demo-btn" dark
+                    <v-btn elevation="2" x-large color="#0c9ea8" class="demo-btn action-btn" dark
                       @click="isShowStudentsNameDialog = true;"
-                      style="font-size: 20px; font-weight: 900; margin-left: 10px; padding-right: 15px; text-transform: none;">
+                      style="margin-left: 10px; padding-right: 15px; text-transform: none;">
                       <span class="new-badge">NEW</span>
                       <v-icon class="icon">mdi-content-paste</v-icon>コピペで入力
                     </v-btn>
                     <!-- 結果を復元するボタン -->
-                    <v-btn elevation="2" x-large color="#0c9ea8" class="demo-btn" dark @click="openRestoreDialog()"
-                      style="font-size: 20px; font-weight: 900; margin-left: 10px; padding-right: 15px;">
+                    <v-btn elevation="2" x-large color="#0c9ea8" class="demo-btn action-btn" dark @click="openRestoreDialog()"
+                      style="margin-left: 10px; padding-right: 15px;">
                       <span class="new-badge">NEW</span>
                       <v-icon class="icon">mdi-restore</v-icon>結果を復元
                     </v-btn>
@@ -1364,12 +1323,12 @@
                       <!-- 利用規約 -->
                       <v-dialog v-model="userPolicy" width="850" scrollable>
                         <template v-slot:activator="{ on, attrs }">
-                          <a style="color: #777777; font-size: 15px; text-decoration: underline; margin-left: 10px;"
+                          <a class="footer-link" style="text-decoration: underline; margin-left: 10px;"
                             v-bind="attrs" v-on="on">利用規約</a>
                         </template>
                         <v-card>
-                          <v-card-title class="headline grey lighten-2 font-weight-black" style="display: block;">利用規約
-                            <v-icon style="float: right;" aria-label="閉じる" @click="userPolicy = false">mdi-close</v-icon>
+                          <v-card-title class="headline grey lighten-2 font-weight-black dialog-title">利用規約
+                            <v-icon class="dialog-close" aria-label="閉じる" @click="userPolicy = false">mdi-close</v-icon>
                           </v-card-title>
                           <v-card-text style="margin-top: 20px;">
                             本利用規約（以下「本規約」と言います。）には、本サービスの提供条件及びサイト運営者（以下「当方」と言います）とユーザーの皆様との間の権利義務関係が定められています。
@@ -1437,13 +1396,12 @@
                       <!-- プライバシーポリシー -->
                       <v-dialog v-model="privacyPolicy" width="850" scrollable>
                         <template v-slot:activator="{ on, attrs }">
-                          <a style="color: #777777; font-size: 15px; display: inline-block; text-decoration: underline;"
+                          <a class="footer-link" style="display: inline-block; text-decoration: underline;"
                             v-bind="attrs" v-on="on">プライバシーポリシー</a>
                         </template>
                         <v-card>
-                          <v-card-title class="headline grey lighten-2 font-weight-black"
-                            style="display: block;">プライバシーポリシー
-                            <v-icon style="float: right;" aria-label="閉じる" @click="privacyPolicy = false">mdi-close</v-icon>
+                          <v-card-title class="headline grey lighten-2 font-weight-black dialog-title">プライバシーポリシー
+                            <v-icon class="dialog-close" aria-label="閉じる" @click="privacyPolicy = false">mdi-close</v-icon>
                           </v-card-title>
                           <v-card-text style="margin-top: 20px;">
                             サイト運営者（以下「当方」と言います）は、当方の提供するサービス（以下「当サービス」と言います）における、ユーザーについての個人情報を含む利用者情報の取扱いについて、
@@ -1490,110 +1448,45 @@
                       <!-- 更新情報 -->
                       <v-dialog v-model="updateInformation" width="550">
                         <template v-slot:activator="{ on, attrs }">
-                          <a style="color: #777777; font-size: 15px; text-decoration: underline;" v-bind="attrs"
+                          <a class="footer-link" style="text-decoration: underline;" v-bind="attrs"
                             v-on="on">更新情報</a>
                         </template>
                         <v-card>
-                          <v-card-title class="headline grey lighten-2 font-weight-black" style="display: inherit;">更新情報
-                            <v-icon style="float: right;" aria-label="閉じる" @click="updateInformation = false">mdi-close</v-icon>
+                          <v-card-title class="headline grey lighten-2 font-weight-black dialog-title">更新情報
+                            <v-icon class="dialog-close" aria-label="閉じる" @click="updateInformation = false">mdi-close</v-icon>
                           </v-card-title>
                           <v-card-text style="margin-top: 20px;">
-                            2026.12.14　座席の名前をEnterキーで改行できるようになりました。<br>
-                            2026.07.21　席替え後の座席表を印刷できるようになりました。<br>
-                            2026.07.08　スマホに対応しました。<br>
-                            2026.07.08　席替えボタンを画面下部に固定しました。<br>
-                            2026.06.10　一度入力した条件を削除できるようになりました。<br>
-                            2026.06.08　席替え結果を名前を付けて保存・復元できるようになりました。<br>
-                            2026.03.22　座席の縦横の最大値を8から12まで拡張しました。<br>
-                            2026.03.09　班に1人班長を指定できる機能をリリースしました。<br>
-                            2026.02.28　コピペで入力する機能をリリースしました。<br>
-                            2026.02.24　画面を小さくしても座席表が表示されるように修正しました。<br>
-                            2022.12.20　前回の席替え結果を復元する機能をリリースしました。<br>
-                            2022.12.11　座席表の大きさを変更してもすでに入力されていた名前が<br>
-                            　　　　　　消えないように修正しました。<br>
-                            2021.06.30　タブレット（縦・横）に対応しました。<br>
-                            2021.04.14　チュートリアルのボタンの位置を入れ替えました。<br>
-                            2021.03.22　デザインの変更をOGPに反映させました。<br>
-                            2021.03.21　利用規約とプライバシーポリシーの誤字を修正しました。<br>
-                            2021.03.18　使い方チュートリアルを導入しました。<br>
-                            2021.03.16　デザインを修正しました。<br>
-                            2021.03.13　β版を公開しました。
+                            <div v-for="(update, index) in updateHistory" :key="index"
+                              class="update-history-item">{{ update.date }}　{{ update.text }}</div>
                           </v-card-text>
                         </v-card>
                       </v-dialog>
                       <!-- フィードバック -->
-                      <a style="color: #777777; font-size: 15px;" href="https://forms.gle/hUvXzRSAFhLEsUCv6"
+                      <a class="footer-link" href="https://forms.gle/hUvXzRSAFhLEsUCv6"
                         target="_blank" rel="noopener noreferrer">フィードバック
                       </a>
                       <!-- 開発者X -->
-                      <a style="color: #777777; font-size: 15px;" href="https://twitter.com/krpk1900_dev"
+                      <a class="footer-link" href="https://twitter.com/krpk1900_dev"
                         target="_blank" rel="noopener noreferrer">開発者X
                       </a>
                       <!-- 著作権表記 -->
-                      <span style="color: #777777; font-size: 15px;">©2026席替えメーカー</span>
+                      <span class="footer-link">©2026席替えメーカー</span>
                     </div>
                   </div><!-- /下部ブロック -->
                 </template>
                 <!-- サイドバーを閉じたとき -->
                 <template v-else>
-                  <v-list-item aria-label="条件パネルを開く" role="button" @click.stop="drawer = !drawer;"
-                    @click="isOpenSeatNumPanel=0; isOpenFrontBackPanel=1; isOpenPlaceFixPanel=1; isOpenNearPanel=1; isOpenFarPanel=1; isOpenLeaderPanel=1;">
+                  <v-list-item aria-label="条件パネルを開く" role="button" @click.stop="openSidebarPanel('seatNum')">
                     <v-icon color="#0c9ea8" class="open-icon" style="font-size: 32px;">mdi-chevron-double-left</v-icon>
                   </v-list-item>
                   <div style="margin-bottom: 20px;"></div>
-                  <v-tooltip left>
+                  <v-tooltip left v-for="panel in sidebarPanels" :key="panel.key">
                     <template v-slot:activator="{ on, attrs }">
-                      <v-list-item aria-label="座席数を指定する" role="button" @click.stop="drawer = !drawer;" v-on="on"
-                        @click="isOpenSeatNumPanel=0; isOpenFrontBackPanel=1; isOpenPlaceFixPanel=1; isOpenNearPanel=1; isOpenFarPanel=1; isOpenLeaderPanel=1;">
-                        <v-icon color="#0c9ea8" class="closed-icon" style="font-size: 32px;">mdi-grid</v-icon>
+                      <v-list-item :aria-label="panel.label" role="button" @click.stop="openSidebarPanel(panel.key)" v-on="on">
+                        <v-icon color="#0c9ea8" class="closed-icon" style="font-size: 32px;">{{ panel.icon }}</v-icon>
                       </v-list-item>
                     </template>
-                    <span>座席数を指定する</span>
-                  </v-tooltip>
-                  <v-tooltip left>
-                    <template v-slot:activator="{ on, attrs }">
-                      <v-list-item aria-label="前後で指定する" role="button" @click.stop="drawer = !drawer;" v-on="on"
-                        @click="isOpenSeatNumPanel=1; isOpenFrontBackPanel=0; isOpenPlaceFixPanel=1; isOpenNearPanel=1; isOpenFarPanel=1; isOpenLeaderPanel=1;">
-                        <v-icon color="#0c9ea8" class="closed-icon" style="font-size: 32px;">mdi-sort-ascending</v-icon>
-                      </v-list-item>
-                    </template>
-                    <span>前後で指定する</span>
-                  </v-tooltip>
-                  <v-tooltip left>
-                    <template v-slot:activator="{ on, attrs }">
-                      <v-list-item aria-label="特定の座席に固定する" role="button" @click.stop="drawer = !drawer;" v-on="on"
-                        @click="isOpenSeatNumPanel=1; isOpenFrontBackPanel=1; isOpenPlaceFixPanel=0; isOpenNearPanel=1; isOpenFarPanel=1; isOpenLeaderPanel=1;">
-                        <v-icon color="#0c9ea8" class="closed-icon" style="font-size: 32px;">mdi-target-variant</v-icon>
-                      </v-list-item>
-                    </template>
-                    <span>特定の座席に固定する</span>
-                  </v-tooltip>
-                  <v-tooltip left>
-                    <template v-slot:activator="{ on, attrs }">
-                      <v-list-item aria-label="生徒同士を近づける" role="button" @click.stop="drawer = !drawer;" v-on="on"
-                        @click="isOpenSeatNumPanel=1; isOpenFrontBackPanel=1; isOpenPlaceFixPanel=1; isOpenNearPanel=0; isOpenFarPanel=1; isOpenLeaderPanel=1;">
-                        <v-icon color="#0c9ea8" class="closed-icon" style="font-size: 32px;">mdi-arrow-collapse</v-icon>
-                      </v-list-item>
-                    </template>
-                    <span>生徒同士を近づける</span>
-                  </v-tooltip>
-                  <v-tooltip left>
-                    <template v-slot:activator="{ on, attrs }">
-                      <v-list-item aria-label="生徒同士を離す" role="button" @click.stop="drawer = !drawer;" v-on="on"
-                        @click="isOpenSeatNumPanel=1; isOpenFrontBackPanel=1; isOpenPlaceFixPanel=1; isOpenNearPanel=1; isOpenFarPanel=0; isOpenLeaderPanel=1;">
-                        <v-icon color="#0c9ea8" class="closed-icon" style="font-size: 32px;">mdi-arrow-expand</v-icon>
-                      </v-list-item>
-                    </template>
-                    <span>生徒同士を離す</span>
-                  </v-tooltip>
-                  <v-tooltip left>
-                    <template v-slot:activator="{ on, attrs }">
-                      <v-list-item aria-label="班長を指定する" role="button" @click.stop="drawer = !drawer;" v-on="on"
-                        @click="isOpenSeatNumPanel=1; isOpenFrontBackPanel=1; isOpenPlaceFixPanel=1; isOpenNearPanel=1; isOpenFarPanel=1; isOpenLeaderPanel=0;">
-                        <v-icon color="#0c9ea8" class="closed-icon" style="font-size: 32px;">mdi-account-star</v-icon>
-                      </v-list-item>
-                    </template>
-                    <span>班長を指定する</span>
+                    <span>{{ panel.label }}</span>
                   </v-tooltip>
                   <v-tooltip left>
                     <template v-slot:activator="{ on, attrs }">
@@ -1638,37 +1531,19 @@
           </v-card-title>
           <div class="seats-scroll-container">
             <ul style="margin: 0; padding: 0; list-style: none;">
-              <li v-for="( seats, indexRow ) in seatsTable" style="margin-left: -4px;">
-                <span v-for="( seat, indexCol ) in seats" class="minus-margin-right">
-                  <!-- 1つ目のフォームにプレイスホルダーを設定 -->
-                  <textarea rows="1" wrap="off" v-if="indexRow==0 && indexCol==0"
+              <li v-for="( seats, indexRow ) in seatsTable" :key="indexRow" style="margin-left: -4px;">
+                <span v-for="( seat, indexCol ) in seats" :key="indexCol" class="minus-margin-right">
+                  <textarea rows="1" wrap="off"
                     :class="['seat', getColorBySeat(indexCol, indexRow), seatTextClass(seatsTable[indexRow][indexCol])]"
                     :aria-label="(indexRow+1) + '行' + (indexCol+1) + '列 生徒名'"
                     @input="writeStudentName( indexCol, indexRow, $event.target.value ); countSeats();"
                     :key="indexRow + '-' + indexCol"
-                    style="text-align: center; resize: none; vertical-align: top; font-size: 22px; font-weight: 600;"
                     :value="seatsTable[indexRow][indexCol]" @click="toggleGender(indexCol,indexRow)"
-                    @keydown.enter="limitSeatLines($event)" @change="normalizeStudentName(indexCol, indexRow, $event.target.value)" placeholder="安藤"></textarea>
-                  <!-- 2つ目のフォームにプレイスホルダーを設定 -->
-                  <textarea rows="1" wrap="off" v-else-if="indexRow==0 && indexCol==1"
-                    :class="['seat', getColorBySeat(indexCol, indexRow), seatTextClass(seatsTable[indexRow][indexCol])]"
-                    :aria-label="(indexRow+1) + '行' + (indexCol+1) + '列 生徒名'"
-                    @input="writeStudentName( indexCol, indexRow, $event.target.value ); countSeats();"
-                    :key="indexRow + '-' + indexCol"
-                    style="text-align: center; resize: none; vertical-align: top; font-size: 22px; font-weight: 600;"
-                    :value="seatsTable[indexRow][indexCol]" @click="toggleGender(indexCol,indexRow)"
-                    @keydown.enter="limitSeatLines($event)" @change="normalizeStudentName(indexCol, indexRow, $event.target.value)" placeholder="石原"></textarea>
-                  <!-- 3つ目以降のフォーム -->
-                  <textarea rows="1" wrap="off" v-else :class="['seat', getColorBySeat(indexCol, indexRow), seatTextClass(seatsTable[indexRow][indexCol])]"
-                    :aria-label="(indexRow+1) + '行' + (indexCol+1) + '列 生徒名'"
-                    @input="writeStudentName( indexCol, indexRow, $event.target.value ); countSeats();"
-                    :key="indexRow + '-' + indexCol"
-                    style="text-align: center; resize: none; vertical-align: top; font-size: 22px; font-weight: 600;"
-                    :value="seatsTable[indexRow][indexCol]" @click="toggleGender(indexCol,indexRow)"
-                    @keydown.enter="limitSeatLines($event)" @change="normalizeStudentName(indexCol, indexRow, $event.target.value)"></textarea>
-                  <span :class="{'margin-right': (indexCol+1)%groupSizeX==0 && (indexCol+1)!=seatsSizeX}"></span>
+                    @keydown.enter="limitSeatLines($event)" @change="normalizeStudentName(indexCol, indexRow, $event.target.value)"
+                    :placeholder="seatPlaceholder(indexCol, indexRow)"></textarea>
+                  <span :class="{'margin-right': hasGroupGapRight(indexCol)}"></span>
                 </span>
-                <div :class="{'margin-bottom': (indexRow+1)%groupSizeY==0}"></div>
+                <div :class="{'margin-bottom': isGroupLastRow(indexRow)}"></div>
               </li>
             </ul>
           </div>
@@ -1676,13 +1551,12 @@
         </v-card>
 
         <div class="save-btn-container-tb">
-          <v-btn elevation="2" x-large color="#0c9ea8" dark @click="openSaveDialog()"
-            style="font-size: 20px; font-weight: 900;">
+          <v-btn class="action-btn" elevation="2" x-large color="#0c9ea8" dark @click="openSaveDialog()">
             <span class="new-badge" style="right: -32px;">NEW</span>
             <v-icon left>mdi-content-save</v-icon>結果を保存
           </v-btn>
-          <v-btn elevation="2" x-large color="#0c9ea8" dark @click="printSeats()"
-            style="font-size: 20px; font-weight: 900; margin-left: 20px;">
+          <v-btn class="action-btn" elevation="2" x-large color="#0c9ea8" dark @click="printSeats()"
+            style="margin-left: 20px;">
             <span class="new-badge" style="right: -32px;">NEW</span>
             <v-icon left>mdi-printer</v-icon>印刷
           </v-btn>
@@ -1717,16 +1591,15 @@
                         <textarea rows="1" wrap="off" class="sortable-item" readonly
                           :class="['seat', getColorByNextSeat(nextSeatsTable[nextIndexRow][nextIndexCol], nextIndexCol, nextIndexRow), seatTextClass(nextSeatsTable[nextIndexRow][nextIndexCol]), {'seat-leader': isLeader(nextSeatsTable[nextIndexRow][nextIndexCol])}]"
                           :aria-label="'席替え後 ' + (nextIndexRow+1) + '行' + (nextIndexCol+1) + '列'"
-                          style="text-align: center; resize: none; vertical-align: top; font-size: 22px; font-weight: 600;"
                           :value="nextSeatsTable[nextIndexRow][nextIndexCol]"></textarea>
                         <v-icon v-if="isLeader(nextSeatsTable[nextIndexRow][nextIndexCol])" color="#F9A825"
                           style="position: absolute; top: 4px; left: 4px; font-size: 24px; pointer-events: none;">mdi-star</v-icon>
                       </div>
                     </span>
-                    <span :class="{'margin-right': (nextIndexCol+1)%groupSizeX==0 && (nextIndexCol+1)!=seatsSizeX}"
+                    <span :class="{'margin-right': hasGroupGapRight(nextIndexCol)}"
                       :key="'nextSeatsSpan' + (nextIndexRow*seatsSizeX+nextIndexCol)"></span>
                   </template>
-                  <div :class="{'margin-bottom': (nextIndexRow+1)%groupSizeY==0}"
+                  <div :class="{'margin-bottom': isGroupLastRow(nextIndexRow)}"
                     :key="'nextSeatsDiv' + (nextIndexRow)"></div>
                 </template>
               </transition-group>
@@ -1739,8 +1612,8 @@
         <!-- エラー文 -->
         <v-dialog v-model="error" width="500">
           <v-card>
-            <v-card-title class="headline grey lighten-2 font-weight-black" style="display: inherit;">エラー
-              <v-icon style="float: right;" aria-label="閉じる" @click="error = false">mdi-close</v-icon>
+            <v-card-title class="headline grey lighten-2 font-weight-black dialog-title">エラー
+              <v-icon class="dialog-close" aria-label="閉じる" @click="error = false">mdi-close</v-icon>
             </v-card-title>
             <v-card-text style="margin-top: 20px; color: #000000;" class="font-weight-regular">
               条件を満たす席の配置が存在しません。<br>
@@ -1753,8 +1626,8 @@
         <!-- 座席未入力エラー -->
         <v-dialog v-model="emptySeatsError" width="500">
           <v-card>
-            <v-card-title class="headline grey lighten-2 font-weight-black" style="display: inherit;">エラー
-              <v-icon style="float: right;" aria-label="閉じる" @click="emptySeatsError = false">mdi-close</v-icon>
+            <v-card-title class="headline grey lighten-2 font-weight-black dialog-title">エラー
+              <v-icon class="dialog-close" aria-label="閉じる" @click="emptySeatsError = false">mdi-close</v-icon>
             </v-card-title>
             <v-card-text style="margin-top: 20px; color: #000000;" class="font-weight-regular">
               今の座席に生徒の名前を入力してから席替えボタンを押してください。
@@ -1765,8 +1638,8 @@
         <!-- 印刷時の席替え結果未生成エラー -->
         <v-dialog v-model="printEmptyError" width="500">
           <v-card>
-            <v-card-title class="headline grey lighten-2 font-weight-black" style="display: inherit;">エラー
-              <v-icon style="float: right;" aria-label="閉じる" @click="printEmptyError = false">mdi-close</v-icon>
+            <v-card-title class="headline grey lighten-2 font-weight-black dialog-title">エラー
+              <v-icon class="dialog-close" aria-label="閉じる" @click="printEmptyError = false">mdi-close</v-icon>
             </v-card-title>
             <v-card-text style="margin-top: 20px; color: #000000;" class="font-weight-regular">
               席替えを行ってから印刷ボタンを押してください。
@@ -1777,8 +1650,8 @@
         <!-- Excelペーストダイアログ -->
         <v-dialog v-model="isShowStudentsNameDialog" width="550">
           <v-card>
-            <v-card-title class="headline grey lighten-2 font-weight-black" style="display: block;">名前を一括入力
-              <v-icon style="float: right;" aria-label="閉じる" @click="isShowStudentsNameDialog = false">mdi-close</v-icon>
+            <v-card-title class="headline grey lighten-2 font-weight-black dialog-title">名前を一括入力
+              <v-icon class="dialog-close" aria-label="閉じる" @click="isShowStudentsNameDialog = false">mdi-close</v-icon>
             </v-card-title>
             <v-card-text style="margin-top: 20px;">
               <div style="color: #555555; font-size: 14px; margin-bottom: 10px;">
@@ -1811,8 +1684,8 @@
         <!-- 新機能紹介 -->
         <v-dialog v-model="showNewFeatureModal" width="530" overlay-opacity="0.25">
           <v-card>
-            <v-card-title class="headline teal lighten-2 font-weight-black"
-              style="display: inherit; color: #FFFFFF;">新機能のお知らせ</v-card-title>
+            <v-card-title class="headline teal lighten-2 font-weight-black dialog-title"
+              style="color: #FFFFFF;">新機能のお知らせ</v-card-title>
             <v-card-text style="margin-top: 20px; color: #5a5a5a; font-size: 16px; font-weight: 600;">
               <div>
                 <div style="margin-bottom: 8px;">
@@ -1837,8 +1710,8 @@
         <!-- 保存ダイアログ -->
         <v-dialog v-model="isShowSaveDialog" width="500" overlay-opacity="0.25">
           <v-card>
-            <v-card-title class="headline teal lighten-2 font-weight-black"
-              style="display: inherit; color: #FFFFFF;">結果を保存</v-card-title>
+            <v-card-title class="headline teal lighten-2 font-weight-black dialog-title"
+              style="color: #FFFFFF;">結果を保存</v-card-title>
             <v-card-text style="margin-top: 20px;">
               <v-text-field v-model="saveName" label="保存名を入力してください" outlined :error-messages="saveNameError"
                 autofocus></v-text-field>
@@ -1855,8 +1728,8 @@
         <!-- 上書き確認ダイアログ -->
         <v-dialog v-model="isShowOverwriteConfirm" width="400" overlay-opacity="0.25">
           <v-card>
-            <v-card-title class="headline red lighten-1 font-weight-black"
-              style="display: inherit; color: #FFFFFF;">上書き確認</v-card-title>
+            <v-card-title class="headline red lighten-1 font-weight-black dialog-title"
+              style="color: #FFFFFF;">上書き確認</v-card-title>
             <v-card-text style="margin-top: 20px; color: #5a5a5a; font-size: 16px; font-weight: 600;">
               「{{ overwriteTargetName }}」は既に存在します。上書きしますか？
             </v-card-text>
@@ -1873,8 +1746,8 @@
         <!-- 復元ダイアログ -->
         <v-dialog v-model="isShowRestoreDialog" width="600" overlay-opacity="0.25">
           <v-card>
-            <v-card-title class="headline teal lighten-2 font-weight-black"
-              style="display: inherit; color: #FFFFFF;">結果を復元</v-card-title>
+            <v-card-title class="headline teal lighten-2 font-weight-black dialog-title"
+              style="color: #FFFFFF;">結果を復元</v-card-title>
             <v-card-text style="margin-top: 20px;">
               <div v-if="savedList.length === 0"
                 style="color: #999; font-size: 16px; text-align: center; padding: 20px;">
@@ -1904,8 +1777,8 @@
         <!-- ランディング -->
         <v-dialog v-model="landing" width="530" overlay-opacity="0.25" aria-label="席替えメーカーへようこそ">
           <v-card>
-            <v-card-title class="headline teal lighten-2 font-weight-black"
-              style="display: inherit; color: #FFFFFF; ">席替えメーカーへようこそ！</v-card-title>
+            <v-card-title class="headline teal lighten-2 font-weight-black dialog-title"
+              style="color: #FFFFFF;">席替えメーカーへようこそ！</v-card-title>
             <v-card-text style="margin-top: 20px; color: #5a5a5a; font-size: 20px; font-weight: 600;">
               席替えメーカーは、生徒名と条件を入力するだけで座席の配置案を瞬時に出してくれるサービスです！
             </v-card-text>
@@ -1933,13 +1806,13 @@
           <div class="print-row" :key="'printRow' + printIndexRow">
             <span v-for="( printSeat, printIndexCol ) in printSeatsRow" class="print-seat"
               :class="[getColorByNextSeat(printSeat, printIndexCol, printIndexRow),
-                       {'print-group-gap-right': (printIndexCol+1)%groupSizeX==0 && (printIndexCol+1)!=seatsSizeX}]"
+                       {'print-group-gap-right': hasGroupGapRight(printIndexCol)}]"
               :key="'printSeat' + printIndexRow + '-' + printIndexCol">
               <span v-if="isLeader(printSeat)" class="print-leader-star">★</span>
               <span class="print-name">{{ printSeat }}</span>
             </span>
           </div>
-          <div v-if="(printIndexRow+1)%groupSizeY==0 && (printIndexRow+1)!=seatsSizeY" class="print-group-gap-bottom"
+          <div v-if="hasPrintGroupGapBelow(printIndexRow)" class="print-group-gap-bottom"
             :key="'printGap' + printIndexRow"></div>
         </template>
       </section>
@@ -1989,36 +1862,100 @@
 
     let scrollToResultTimer; // スマホで席替え後カードへスクロールするタイマーのID。連打時に古い予約をキャンセルするために保持する
 
+    // 班の大きさを指定しないときの値（班サイズのセレクトにそのまま表示される）
+    const NO_GROUP = 'なし';
+
+    // 座席数（横・縦）ごとの、班の大きさの選択肢と初期値。座席数を割り切れる大きさだけを選べる
+    const GROUP_SIZE_RULES = {
+      1: { options: [NO_GROUP], defaultX: NO_GROUP, defaultY: NO_GROUP },
+      2: { options: [NO_GROUP], defaultX: NO_GROUP, defaultY: NO_GROUP },
+      3: { options: [NO_GROUP], defaultX: NO_GROUP, defaultY: NO_GROUP },
+      4: { options: [NO_GROUP, 2], defaultX: 2, defaultY: 2 },
+      5: { options: [NO_GROUP], defaultX: NO_GROUP, defaultY: NO_GROUP },
+      6: { options: [NO_GROUP, 2, 3], defaultX: 2, defaultY: 3 },
+      7: { options: [NO_GROUP], defaultX: NO_GROUP, defaultY: NO_GROUP },
+      8: { options: [NO_GROUP, 2, 4], defaultX: 2, defaultY: 2 },
+      9: { options: [NO_GROUP, 3], defaultX: 3, defaultY: 3 },
+      10: { options: [NO_GROUP, 2, 5], defaultX: 2, defaultY: 2 },
+      11: { options: [NO_GROUP], defaultX: NO_GROUP, defaultY: NO_GROUP },
+      12: { options: [NO_GROUP, 2, 3, 4, 6], defaultX: 2, defaultY: 2 },
+    };
+
+    // 行条件（最前列・最後列・前2列・後ろ2列）。席替えではこの順に配置し、班長の行条件もこの順で判定する。
+    // key: 作業用の座席座標リスト（rowSeatsIndex）の名前、conditionsKey: 条件配列のdata名
+    // isTargetRow: その行（0始まり、最前列が0）が条件の範囲内かどうか
+    const ROW_CONDITIONS = [
+      { key: 'front', conditionsKey: 'frontConditions', isTargetRow: (row, seatsSizeY) => row === 0 },
+      { key: 'back', conditionsKey: 'backConditions', isTargetRow: (row, seatsSizeY) => row === seatsSizeY - 1 },
+      { key: 'frontTwoRows', conditionsKey: 'frontTwoRowsConditions', isTargetRow: (row, seatsSizeY) => row <= 1 },
+      { key: 'backTwoRows', conditionsKey: 'backTwoRowsConditions', isTargetRow: (row, seatsSizeY) => row >= seatsSizeY - 2 },
+    ];
+
+    // 更新情報ダイアログに新しい順で表示する（「日付＋全角スペース＋内容」の1行で表示し、内容の\nは改行になる）
+    const UPDATE_HISTORY = [
+      { date: '2026.12.14', text: '座席の名前をEnterキーで改行できるようになりました。' },
+      { date: '2026.07.21', text: '席替え後の座席表を印刷できるようになりました。' },
+      { date: '2026.07.08', text: 'スマホに対応しました。' },
+      { date: '2026.07.08', text: '席替えボタンを画面下部に固定しました。' },
+      { date: '2026.06.10', text: '一度入力した条件を削除できるようになりました。' },
+      { date: '2026.06.08', text: '席替え結果を名前を付けて保存・復元できるようになりました。' },
+      { date: '2026.03.22', text: '座席の縦横の最大値を8から12まで拡張しました。' },
+      { date: '2026.03.09', text: '班に1人班長を指定できる機能をリリースしました。' },
+      { date: '2026.02.28', text: 'コピペで入力する機能をリリースしました。' },
+      { date: '2026.02.24', text: '画面を小さくしても座席表が表示されるように修正しました。' },
+      { date: '2022.12.20', text: '前回の席替え結果を復元する機能をリリースしました。' },
+      { date: '2022.12.11', text: '座席表の大きさを変更してもすでに入力されていた名前が\n　　　　　　消えないように修正しました。' }, // 2行目は日付の幅だけ全角スペースで字下げする
+      { date: '2021.06.30', text: 'タブレット（縦・横）に対応しました。' },
+      { date: '2021.04.14', text: 'チュートリアルのボタンの位置を入れ替えました。' },
+      { date: '2021.03.22', text: 'デザインの変更をOGPに反映させました。' },
+      { date: '2021.03.21', text: '利用規約とプライバシーポリシーの誤字を修正しました。' },
+      { date: '2021.03.18', text: '使い方チュートリアルを導入しました。' },
+      { date: '2021.03.16', text: 'デザインを修正しました。' },
+      { date: '2021.03.13', text: 'β版を公開しました。' },
+    ];
+
+    // localStorageはSafariのプライベートモードやストレージを禁止した端末などでは、触っただけで例外になる。
+    // 例外でアプリの起動や保存処理ごと止まらないよう、読み書きはこれらの関数を通す
+    function readStorage(key) { // 読めないときはnullを返す
+      try {
+        return localStorage.getItem(key);
+      } catch (e) {
+        return null;
+      }
+    }
+    function writeStorage(key, value) { // 書き込めたらtrue、容量超過や使用不可で書き込めなければfalseを返す
+      try {
+        localStorage.setItem(key, value);
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+    function removeStorage(key) {
+      try {
+        localStorage.removeItem(key);
+      } catch (e) {
+        // 消せなくても動作には影響しないので何もしない
+      }
+    }
+
+    // 座席の座標（[col, row]）同士が同じ座席を指しているか
+    function isSameSeat(seatA, seatB) {
+      return seatA[0] === seatB[0] && seatA[1] === seatB[1];
+    }
+
     // ここからsortableJSで使う変数。sortableJSではVueインスタンスのdataやmethodを認識しないため
     let isReverseSeats = false; // スワップした座席を席替え直前に戻すためのフラグ
     let sortableInstances = []; // 生成済みのSortableインスタンス。再生成時に破棄して二重バインドを防ぐ
     let isSortableCreatedForSp = false; // Sortableをスマホ用設定で生成したかどうか。画面幅が600px境界をまたいだときの再生成判定に使う
-    const fromRows = [];
-    const fromCols = [];
-    const toRows = [];
-    const toCols = [];
-    // indexOf()は厳密比較を行うため、抽象比較で配列要素を探す関数を定義（Array.prototypeは汚染しない）
-    function looseIndexOf(array, target) {
-      let indexNum = array.length;
-      const dupArray = array.slice(0); // reverse()は破壊的なので、引数を破壊しないために複製を作成
-      const temp = dupArray.reverse().some(element => {
-        indexNum -= 1;
-        return (element.toString() === target.toString()); // 配列を比較するときは厳密比較になるので文字列に変換
-      })
-      if (!temp) { indexNum -= 1; } // 最後まで見つからなかったとき、返り値を-1にするための調整
-      return indexNum;
-    }
+    // ドラッグで入れ替えたが、まだnextSeatsTableに反映していない座席の組（{ from: { row, col }, to: { row, col } }）
+    const pendingSwaps = [];
+    // SortableJSを座席に付け直すまでの待ち時間。$nextTick直後ではtransition-groupの座席がまだそろっておらず付け損なうため、少し待つ
+    const SORTABLE_SETUP_DELAY_MS = 100;
     // ここからVueインスタンス
     const app = new Vue({
       el: "#app",
-      vuetify: new Vuetify({
-        light: {
-          primary: '#3f51b5',
-          secondary: '#b0bec5',
-          accent: '#8c9eff',
-          error: '#b71c1c',
-        },
-      }),
+      vuetify: new Vuetify(),
       data: {
         seatsSizeY: 6, // デフォルト値は6
         seatsSizeX: 6, // デフォルト値は6
@@ -2041,22 +1978,25 @@
         genderArray: [], // 生徒の性別配列、テーブルを展開したもの、studentsName[]と順番が対応
         isAllDifferent: true, // 前回の座席と異なる配置にするかどうかの制御フラグ
         isFixGender: true, // 性別を固定するかどうかの制御フラグ
-        fixConditions: [['', '', '']], // 近づける条件配列
+        fixConditions: [['', '', '']], // 特定の座席に固定する条件配列（[生徒名, 前から何列目, 左から何列目]）
         leaderConditions: [''], // 班長に指定する生徒名の配列
-        disabledStudentsName: [], // 選択肢の中でdisableにする生徒名（行条件用）
-        disabledLeaderStudentsName: [], // 班長セレクトでdisableにする生徒名
         groupSizeX: 2,
         groupSizeY: 3,
-        groupSizeOptionsX: ['なし', 2, 3],
-        groupSizeOptionsY: ['なし', 2, 3],
+        groupSizeOptionsX: GROUP_SIZE_RULES[6].options,
+        groupSizeOptionsY: GROUP_SIZE_RULES[6].options,
         isRenderNextSeatsTable: true, // nextSeatsTableを表示するかどうかの制御フラグ
         drawer: true, // 条件サイドバーの開閉制御フラグ
-        isOpenSeatNumPanel: 0, // 座席数を指定するエクスパンションパネルの開閉フラグ、指定したIDのパネルを開く
-        isOpenFrontBackPanel: 1, // 前後で指定するエクスパンションパネルの開閉フラグ、指定したIDのパネルを開く
-        isOpenPlaceFixPanel: 1, // 特定の座席に固定するエクスパンションパネルの開閉フラグ、指定したIDのパネルを開く
-        isOpenNearPanel: 1, // 生徒同士を近づけるエクスパンションパネルの開閉フラグ、指定したIDのパネルを開く
-        isOpenFarPanel: 1, // 生徒同士を話すエクスパンションパネルの開閉フラグ、指定したIDのパネルを開く
-        isOpenLeaderPanel: 1, // 班長を指定するエクスパンションパネルの開閉フラグ、指定したIDのパネルを開く
+        // サイドバーを開いたときに展開しておく条件パネル（sidebarPanelsのkey）。サイドバーを開くたびにパネルは作り直される
+        openPanel: 'seatNum',
+        sidebarPanels: [ // 閉じたサイドバーに並べるアイコン。押すとサイドバーを開いて、そのパネルを展開する
+          { key: 'seatNum', label: '座席数を指定する', icon: 'mdi-grid' },
+          { key: 'frontBack', label: '前後で指定する', icon: 'mdi-sort-ascending' },
+          { key: 'placeFix', label: '特定の座席に固定する', icon: 'mdi-target-variant' },
+          { key: 'near', label: '生徒同士を近づける', icon: 'mdi-arrow-collapse' },
+          { key: 'far', label: '生徒同士を離す', icon: 'mdi-arrow-expand' },
+          { key: 'leader', label: '班長を指定する', icon: 'mdi-account-star' },
+        ],
+        updateHistory: UPDATE_HISTORY,
         userPolicy: false, // 利用規約の表示制御フラグ
         privacyPolicy: false, // プライバシーポリシーの表示制御フラグ
         updateInformation: false, // 更新情報の表示制御フラグ
@@ -2308,7 +2248,7 @@
           }
         },
         createNewLeaderConditions() {
-          if (this.groupSizeX === 'なし' || this.groupSizeY === 'なし') return;
+          if (!this.hasGroups) return;
           const numGroups = (this.seatsSizeX / this.groupSizeX) * (this.seatsSizeY / this.groupSizeY);
           if (this.leaderConditions.length < numGroups && this.leaderConditions.every(Boolean)) {
             this.leaderConditions.push('');
@@ -2365,6 +2305,27 @@
           if (maxChars >= 4) classes.push('seat-chars-' + Math.min(maxChars, 7));
           return classes;
         },
+        seatPlaceholder(col, row) { // 入力テーブルの座席のプレースホルダー。入力例として左上の2席にだけ名前を出す
+          if (row === 0 && col === 0) return '安藤';
+          if (row === 0 && col === 1) return '石原';
+          return null;
+        },
+        hasGroupGapRight(col) { // 列colの右に班の区切りを入れるか（右端の列の右には入れない）。画面と印刷で共通
+          return this.groupSizeX !== NO_GROUP && (col + 1) % this.groupSizeX === 0 && col + 1 !== this.seatsSizeX;
+        },
+        isGroupLastRow(row) { // 行rowが班の最後の行か。画面ではこの行の下に区切りを入れる（最後列も含む）
+          return this.groupSizeY !== NO_GROUP && (row + 1) % this.groupSizeY === 0;
+        },
+        hasPrintGroupGapBelow(row) { // 印刷で行rowの下に班の区切りを入れるか。紙面の余白を節約するため最後列の下には入れない
+          return this.isGroupLastRow(row) && row + 1 !== this.seatsSizeY;
+        },
+        openSidebarPanel(panelKey) { // 閉じたサイドバーのアイコンから、サイドバーを開いて指定のパネルを展開する
+          this.openPanel = panelKey;
+          this.drawer = true;
+        },
+        panelValue(panelKey) { // v-expansion-panelsの:value。展開するパネルなら0（先頭のパネル）、それ以外は未展開
+          return this.openPanel === panelKey ? 0 : undefined;
+        },
         isLeader(name) { // その生徒が班長かどうか。画面と印刷の両方の星表示で使う
           return name !== '' && this.leaderConditions.includes(name);
         },
@@ -2387,7 +2348,7 @@
           this.writeStudentName(indexCol, indexRow, normalized);
           this.countSeats();
         },
-        writeStudentName(indexCol, indexRow, name) { // 引数で受け取った座席の有効・無効を切り替える
+        writeStudentName(indexCol, indexRow, name) { // 座席に生徒名を書き込む。性別が未設定の座席は男子にする
           this.seatsTable[indexRow].splice(indexCol, 1, name)
           if (this.genderTable[indexRow][indexCol] === '') {
             this.genderTable[indexRow].splice(indexCol, 1, 'male')
@@ -2408,7 +2369,7 @@
             })
           })
         },
-        remakeSeatsTable() { // seatsTableを作成
+        remakeSeatsTable() { // seatsTableを新しい座席数で作り直す（範囲内の名前は残す）
           const seatsTableMemory = this.seatsTable.splice(0)
           for (let i = 0; i < this.seatsSizeY; i++) {
             this.seatsTable.push(Array(this.seatsSizeX).fill('')) // すべての席に名前が未入力な状態でテーブルを作成
@@ -2425,10 +2386,7 @@
         clearPendingSwaps() { // ドラッグ調整の未反映キューを破棄する。
           // 座席テーブルを作り直すとキュー内の座標が新しいテーブルの範囲外になり得るため、
           // そのままreverseSeats()が走ると範囲外参照でクラッシュする
-          fromRows.splice(0);
-          fromCols.splice(0);
-          toRows.splice(0);
-          toCols.splice(0);
+          pendingSwaps.splice(0);
           isReverseSeats = false;
         },
         makeNextSeatsTable() { // nextSeatsTableを作成
@@ -2452,7 +2410,6 @@
           do {
             loopNum += 1;
             this.restartFlag = false;
-            this.calcNum = 0 // 無限ループ検出用の計算回数カウンタ（描画に使わないので非リアクティブな内部状態）
             // 席替え後座席テーブルの計算用作業領域を空白で初期化する。
             // リアクティブなnextSeatsTableへ直接書き込むと1回の席替えで数千回の監視処理が走るため、
             // 計算は素の二次元配列で行い、ループ終了後に一度だけnextSeatsTableへ反映する
@@ -2460,24 +2417,15 @@
             for (let i = 0; i < this.seatsSizeY; i++) {
               this.workNextSeatsTable.push(Array(this.seatsSizeX).fill(''));
             }
-            this.resetFrontSeatsIndex(); // 最前列インデックス配列を空にする
-            this.resetFrontTwoRowsSeatsIndex(); // 前2列インデックス配列を空にする
-            this.resetBackSeatsIndex(); // 最後列インデックス配列を空にする
-            this.resetBackTwoRowsSeatsIndex(); // 後ろ2列インデックス配列を空にする
-            this.makeFrontSeatsIndex(); // 最前列インデックスを作成
-            this.makeFrontTwoRowsSeatsIndex(); // 前2列インデックスを作成
-            this.makeBackSeatsIndex(); // 最後列インデックスを作成
-            this.makeBackTwoRowsSeatsIndex(); // 後ろ2列インデックスを作成
-            this.frontConditions = this.frontConditions.filter(Boolean); // 空白を削除
-            this.frontTwoRowsConditions = this.frontTwoRowsConditions.filter(Boolean); // 空白を削除
-            this.backConditions = this.backConditions.filter(Boolean); // 空白を削除
-            this.backTwoRowsConditions = this.backTwoRowsConditions.filter(Boolean); // 空白を削除
+            // 有効な座席のインデックスを複製、席替えの際にこの配列から破壊的にデータを取り出していく
+            this.dupSeatsTableIndex = this.seatsTableIndex.slice(0);
+            // 行条件ごとに、その範囲内の有効な座席のインデックスを集める。これも席替えの際に破壊的にデータを取り出していく
+            this.rowSeatsIndex = {};
+            ROW_CONDITIONS.forEach(rowCondition => {
+              this[rowCondition.conditionsKey] = this[rowCondition.conditionsKey].filter(Boolean); // 空白を削除
+              this.rowSeatsIndex[rowCondition.key] = this.seatsTableIndex.filter(seat => rowCondition.isTargetRow(seat[1], this.seatsSizeY));
+            });
             this.leaderConditions = this.leaderConditions.filter(Boolean); // 空白を削除
-            this.dupSeatsTableIndex = this.seatsTableIndex.slice(0); // 有効な座席のインデックスを複製、席替えの際にこの配列から破壊的にデータを取り出していく
-            this.dupFrontSeatsIndex = this.frontSeatsIndex.slice(0); // 最前列の座席のインデックスを複製、席替えの際にこの配列から破壊的にデータを取り出していく
-            this.dupFrontTwoRowsSeatsIndex = this.frontTwoRowsSeatsIndex.slice(0); // 前2列の座席のインデックスを複製、席替えの際にこの配列から破壊的にデータを取り出していく
-            this.dupBackSeatsIndex = this.backSeatsIndex.slice(0); // 最後列の座席のインデックスを複製、席替えの際にこの配列から破壊的にデータを取り出していく
-            this.dupBackTwoRowsSeatsIndex = this.backTwoRowsSeatsIndex.slice(0); // 後ろ2列の座席のインデックスを複製、席替えの際にこの配列から破壊的にデータを取り出していく
             this.dupStudentsName = this.studentsName.slice(0); // 生徒名を複製、席替えの際にこの配列から破壊的にデータを取り出していく
             // 近づける/離す条件の生徒名を席替え直前に条件配列から集める（重複は除く）。席替えの際にこの配列から破壊的にデータを取り出していく
             // 座席表から削除された生徒が条件に残っていても配置対象にしない（存在しない相手との距離判定は、相手が未配置扱いになるため自然にスキップされる）
@@ -2487,10 +2435,7 @@
 
             this.placeFixedSeats(); // 固定する生徒を配置
             this.placeLeaders(); // 班長を各班に1人ずつ配置（行条件がある班長はその行内で配置）
-            this.changeFrontSeats(); // 最前列に固定する生徒を席替え
-            this.changeBackSeats(); // 最後列に固定する生徒を席替え
-            this.changeFrontTwoRowsSeats(); // 前2列に固定する生徒を席替え
-            this.changeBackTwoRowsSeats(); // 後ろ2列に固定する生徒を席替え
+            ROW_CONDITIONS.forEach(rowCondition => this.placeRowConditionStudents(rowCondition)); // 最前列・最後列・前2列・後ろ2列に固定する生徒を席替え
             this.changeNearFarSeats(); // 近づける/離す生徒を席替え
             this.shuffleSeats(); // 条件のない生徒を席替え
 
@@ -2504,16 +2449,10 @@
           for (let i = 0; i < this.seatsSizeY; i++) {
             this.nextSeatsTable.splice(i, 1, this.workNextSeatsTable[i].slice());
           }
-          this.$nextTick(function () { // DOMの更新を待ってからsortableJSをフォームにセット
-            setTimeout(this.setSortableJS, 100); // setTimeout()で処理しないとセットされない
-          });
+          this.setSortableJSAfterRender();
           if (loopNum > 500) {
-            //window.alert('条件を満たす席替えを実現できませんでした。\n何回か試してもエラーが出るようでしたら、条件を変更してください。');
             this.error = true;
           }
-        },
-        pushSeatsTableIndex(indexCol, indexRow) { // 座席テーブルの有効な座席のインデックスをプッシュ
-          this.seatsTableIndex.push([indexCol, indexRow]);
         },
         shuffleSeats() { // 条件のない生徒を席替え
           this.shuffle(this.dupSeatsTableIndex); // インデックスをシャッフル
@@ -2535,10 +2474,8 @@
             let topIndex = this.dupSeatsTableIndex.shift(); // シャッフルしたインデックスを格納した配列の先頭を取り出す
             let triedSeatsNum = 1; // この生徒について試した座席の数
             // 性別固定: 座席の性別が生徒の性別と一致するか／異なる席: 元の座席と違うか。満たさない間、別の座席を試す
-            while ((this.isFixGender && this.genderTable[topIndex[1]][topIndex[0]] !== student.gender) || (this.isAllDifferent && student.originalSeat[0] === topIndex[0] && student.originalSeat[1] === topIndex[1])) {
-              // 残りの座席をすべて試しても条件を満たす席がないときだけ、行き詰まりとして最初からやり直す。
-              // 全生徒で共有の計算回数（calcNum）を上限にすると、座席数が多く性別固定のときは
-              // 席が残っていても上限に達してしまい、配置可能なのに500回のやり直しを使い切ってエラーになっていた
+            while ((this.isFixGender && this.genderTable[topIndex[1]][topIndex[0]] !== student.gender) || (this.isAllDifferent && isSameSeat(student.originalSeat, topIndex))) {
+              // 残りの座席をすべて試しても条件を満たす席がないときだけ、行き詰まりとして最初からやり直す（takeSeatFor()と同じ判定）
               if (triedSeatsNum > this.dupSeatsTableIndex.length) {
                 this.restartFlag = true;
                 break;
@@ -2558,210 +2495,69 @@
             array[j] = tempValue;
           }
         },
-        makeFrontSeatsIndex() {
-          this.seatsTableIndex.forEach(indexArray => {
-            if (indexArray[1] === 0) { // 最前列なら
-              this.frontSeatsIndex.push(indexArray); // 最前列インデックス配列にインデックスをプッシュ
+        takeSeatFor(studentName, candidates) { // 候補の座席を先頭から順に試し、条件をすべて満たす座席を候補から取り出して返す
+          // 残りの候補をすべて試しても条件を満たす座席がないときだけ、行き詰まりとしてrestartFlagを立てる（返した座席はやり直しで捨てられる）。
+          // 以前は全生徒で共有の計算回数を上限にしていたため、条件の生徒が多いと候補が残っていても上限に達し、
+          // 配置できるのに500回のやり直しを使い切ってエラーになることがあった
+          let seat = candidates.shift();
+          let triedSeatsNum = 1; // この生徒について試した座席の数
+          while (!this.canPlace(studentName, seat)) {
+            if (triedSeatsNum > candidates.length) {
+              this.restartFlag = true;
+              break;
             }
-          })
+            candidates.push(seat); // 取り出した座席を候補の最後に戻して
+            seat = candidates.shift(); // 次の候補を取り出す
+            triedSeatsNum += 1;
+          }
+          return seat;
         },
-        resetFrontSeatsIndex() { // 最前列インデックス配列を空にする
-          this.frontSeatsIndex.splice(0);
+        canPlace(studentName, seat) { // 引数の生徒を座標seatに配置しても、近づける/離す/性別/異なる座席の条件をすべて満たすならtrue
+          return this.checkNear(studentName, seat) && this.checkFar(studentName, seat) &&
+            (!this.isFixGender || this.checkGender(studentName, seat)) &&
+            (!this.isAllDifferent || this.checkDifferent(studentName, seat));
         },
-        makeFrontTwoRowsSeatsIndex() {
-          this.seatsTableIndex.forEach(indexArray => {
-            if (indexArray[1] <= 1) { // 前2列なら
-              this.frontTwoRowsSeatsIndex.push(indexArray); // 最前列インデックス配列にインデックスをプッシュ
-            }
-          })
+        placeStudent(studentName, seat) { // 生徒を座標seatに配置し、以降の配置処理（行条件・近づける/離す・shuffleSeats）の対象から外す
+          this.workNextSeatsTable[seat[1]][seat[0]] = studentName;
+          this.removeSeat(this.dupSeatsTableIndex, seat);
+          // 縦3列以下では前側と後ろ側の対象行が重なるため、すべての行条件の座席座標から削除する（しないと同じ席に上書き配置され生徒が消える）
+          Object.values(this.rowSeatsIndex).forEach(seats => this.removeSeat(seats, seat));
+          this.removeName(this.dupStudentsName, studentName);
+          this.removeName(this.dupNearFarStudentsName, studentName);
         },
-        resetFrontTwoRowsSeatsIndex() { // 前2列インデックス配列を空にする
-          this.frontTwoRowsSeatsIndex.splice(0);
-        },
-        makeBackSeatsIndex() {
-          this.seatsTableIndex.forEach(indexArray => {
-            if (indexArray[1] === this.seatsSizeY - 1) { // 最後列なら
-              this.backSeatsIndex.push(indexArray); // 最後列インデックス配列にインデックスをプッシュ
-            }
-          })
-        },
-        resetBackSeatsIndex() { // 最後列インデックス配列を空にする
-          this.backSeatsIndex.splice(0);
-        },
-        makeBackTwoRowsSeatsIndex() {
-          this.seatsTableIndex.forEach(indexArray => {
-            if (indexArray[1] >= this.seatsSizeY - 2) { // 後ろ2列なら
-              this.backTwoRowsSeatsIndex.push(indexArray); // 後ろ2列インデックス配列にインデックスをプッシュ
-            }
-          })
-        },
-        resetBackTwoRowsSeatsIndex() { // 後ろ2列インデックス配列を空にする
-          this.backTwoRowsSeatsIndex.splice(0);
-        },
-        changeFrontSeats() { // 最前列に固定する生徒を席替え
-          this.shuffle(this.dupFrontSeatsIndex);
-          this.frontConditions.forEach(frontStudentName => {
-            if (this.getPositionFromWorkNextSeatsTable(frontStudentName) !== false) return; // 既にplaceLeaders()等で配置済みならスキップ
-            if (!this.dupStudentsName.includes(frontStudentName)) return; // 座席表から削除された生徒の条件が残っている場合はスキップ
-            if (!this.dupFrontSeatsIndex.length) { // 最前列に空き座席が残っていなければ配置できないので、restartFlagを立てて最初からやり直す（undefinedをshiftしてクラッシュするのを防ぐ）
+        placeRowConditionStudents(rowCondition) { // 行条件（最前列など）に固定する生徒を、その範囲内の空いている座席に配置する
+          const candidates = this.rowSeatsIndex[rowCondition.key];
+          this.shuffle(candidates);
+          this[rowCondition.conditionsKey].forEach(studentName => {
+            if (this.getPositionFromWorkNextSeatsTable(studentName) !== false) return; // 既にplaceLeaders()等で配置済みならスキップ
+            if (!this.dupStudentsName.includes(studentName)) return; // 座席表から削除された生徒の条件が残っている場合はスキップ
+            if (!candidates.length) { // 範囲内に空き座席が残っていなければ配置できないので、restartFlagを立てて最初からやり直す（undefinedをshiftしてクラッシュするのを防ぐ）
               this.restartFlag = true;
               return;
             }
-            let topIndex = this.dupFrontSeatsIndex.shift(); // シャッフルしたインデックスを格納した配列の先頭を取り出す
-            // ----近づける/離す/性別/異なる座席チェック----
-            while (!this.checkNear(frontStudentName, topIndex) || !this.checkFar(frontStudentName, topIndex) || (this.isFixGender && !this.checkGender(frontStudentName, topIndex)) || (this.isAllDifferent && !this.checkDifferent(frontStudentName, topIndex))) { // いずれかの条件を満たさない間、繰り返す
-              if (this.calcNum > this.seatsNum) {
-                this.restartFlag = true;
-                break;
-              }
-              this.dupFrontSeatsIndex.push(topIndex); // 取り出したインデックスを配列の最後にプッシュして
-              topIndex = this.dupFrontSeatsIndex.shift(); // 配列先頭のインデックスを再度取り出す
-              this.calcNum += 1;
-            }
-            // ----ここまで----
-            this.workNextSeatsTable[topIndex[1]][topIndex[0]] = frontStudentName; // 取り出したインデックスの位置に生徒名を保存
-            this.removeFromArray(topIndex, this.dupSeatsTableIndex); // ここで配置した生徒はshuffleSeats()で配置する必要がないため、有効な座席座標を削除する
-            this.removeFromArray(frontStudentName, this.dupStudentsName); // ここで配置した生徒はshuffleSeats()で配置する必要がないため、生徒名を削除する
-            this.removeFromArray(frontStudentName, this.dupNearFarStudentsName); // ここで配置した生徒はchangeNearFarSeats()で配置する必要がないため、生徒名を削除する
-            // 縦3列以下では前側と後ろ側の対象行が重なるため、後ろ側の座席座標からも削除する（しないと同じ席に上書き配置され生徒が消える）
-            this.removeFromArray(topIndex, this.dupFrontTwoRowsSeatsIndex); // ここで配置した座標はchangeFrontTwoRowsSeats()で使えないため、座席座標を削除する
-            this.removeFromArray(topIndex, this.dupBackSeatsIndex); // ここで配置した座標はchangeBackSeats()で使えないため、座席座標を削除する
-            this.removeFromArray(topIndex, this.dupBackTwoRowsSeatsIndex); // ここで配置した座標はchangeBackTwoRowsSeats()で使えないため、座席座標を削除する
-          })
-        },
-        changeFrontTwoRowsSeats() { // 前2列に固定する生徒を席替え
-          this.shuffle(this.dupFrontTwoRowsSeatsIndex);
-          this.frontTwoRowsConditions.forEach(frontTwoRowsStudentName => {
-            if (this.getPositionFromWorkNextSeatsTable(frontTwoRowsStudentName) !== false) return; // 既にplaceLeaders()等で配置済みならスキップ
-            if (!this.dupStudentsName.includes(frontTwoRowsStudentName)) return; // 座席表から削除された生徒の条件が残っている場合はスキップ
-            if (!this.dupFrontTwoRowsSeatsIndex.length) { // 前2列に空き座席が残っていなければ配置できないので、restartFlagを立てて最初からやり直す（undefinedをshiftしてクラッシュするのを防ぐ）
-              this.restartFlag = true;
-              return;
-            }
-            let topIndex = this.dupFrontTwoRowsSeatsIndex.shift(); // シャッフルしたインデックスを格納した配列の先頭を取り出す
-            // ----近づける/離す/性別/異なる座席チェック----
-            while (!this.checkNear(frontTwoRowsStudentName, topIndex) || !this.checkFar(frontTwoRowsStudentName, topIndex) || (this.isFixGender && !this.checkGender(frontTwoRowsStudentName, topIndex)) || (this.isAllDifferent && !this.checkDifferent(frontTwoRowsStudentName, topIndex))) { // いずれかの条件を満たさない間、繰り返す
-              if (this.calcNum > this.seatsNum) {
-                this.restartFlag = true;
-                break;
-              }
-              this.dupFrontTwoRowsSeatsIndex.push(topIndex); // 取り出したインデックスを配列の最後にプッシュして
-              topIndex = this.dupFrontTwoRowsSeatsIndex.shift(); // 配列先頭のインデックスを再度取り出す
-              this.calcNum += 1;
-            }
-            // ----ここまで----
-            this.workNextSeatsTable[topIndex[1]][topIndex[0]] = frontTwoRowsStudentName; // 取り出したインデックスの位置に生徒名を保存
-            this.removeFromArray(topIndex, this.dupSeatsTableIndex); // ここで配置した生徒はshuffleSeats()で配置する必要がないため、有効な座席座標を削除する
-            this.removeFromArray(frontTwoRowsStudentName, this.dupStudentsName); // ここで配置した生徒はshuffleSeats()で配置する必要がないため、生徒名を削除する
-            this.removeFromArray(frontTwoRowsStudentName, this.dupNearFarStudentsName); // ここで配置した生徒はchangeNearFarSeats()で配置する必要がないため、生徒名を削除する
-            // 縦3列以下では前側と後ろ側の対象行が重なるため、他の行条件の座席座標からも削除する（しないと同じ席に上書き配置され生徒が消える）
-            this.removeFromArray(topIndex, this.dupFrontSeatsIndex); // ここで配置した座標はchangeFrontSeats()で使えないため、座席座標を削除する
-            this.removeFromArray(topIndex, this.dupBackSeatsIndex); // ここで配置した座標はchangeBackSeats()で使えないため、座席座標を削除する
-            this.removeFromArray(topIndex, this.dupBackTwoRowsSeatsIndex); // ここで配置した座標はchangeBackTwoRowsSeats()で使えないため、座席座標を削除する
-          })
-        },
-        changeBackSeats() { // 最後列に固定する生徒を席替え
-          this.shuffle(this.dupBackSeatsIndex);
-          this.backConditions.forEach(backStudentName => {
-            if (this.getPositionFromWorkNextSeatsTable(backStudentName) !== false) return; // 既にplaceLeaders()等で配置済みならスキップ
-            if (!this.dupStudentsName.includes(backStudentName)) return; // 座席表から削除された生徒の条件が残っている場合はスキップ
-            if (!this.dupBackSeatsIndex.length) { // 最後列に空き座席が残っていなければ配置できないので、restartFlagを立てて最初からやり直す（undefinedをshiftしてクラッシュするのを防ぐ）
-              this.restartFlag = true;
-              return;
-            }
-            let topIndex = this.dupBackSeatsIndex.shift(); // シャッフルしたインデックスを格納した配列の先頭を取り出す
-            // ----近づける/離す/性別/異なる座席チェック----
-            while (!this.checkNear(backStudentName, topIndex) || !this.checkFar(backStudentName, topIndex) || (this.isFixGender && !this.checkGender(backStudentName, topIndex)) || (this.isAllDifferent && !this.checkDifferent(backStudentName, topIndex))) { // いずれかの条件を満たさない間、繰り返す
-              if (this.calcNum > this.seatsNum) {
-                this.restartFlag = true;
-                break;
-              }
-              this.dupBackSeatsIndex.push(topIndex); // 取り出したインデックスを配列の最後にプッシュして
-              topIndex = this.dupBackSeatsIndex.shift(); // 配列先頭のインデックスを再度取り出す
-              this.calcNum += 1;
-            }
-            // ----ここまで----
-            this.workNextSeatsTable[topIndex[1]][topIndex[0]] = backStudentName; // 取り出したインデックスの位置に生徒名を保存
-            this.removeFromArray(topIndex, this.dupSeatsTableIndex); // ここで配置した生徒はshuffleSeats()で配置する必要がないため、有効な座席座標を削除する
-            this.removeFromArray(backStudentName, this.dupStudentsName); // ここで配置した生徒はshuffleSeats()で配置する必要がないため、生徒名を削除する
-            this.removeFromArray(backStudentName, this.dupNearFarStudentsName); // ここで配置した生徒はchangeNearFarSeats()で配置する必要がないため、生徒名を削除する
-            // 縦3列以下では前側と後ろ側の対象行が重なるため、前側の座席座標からも削除する（しないと同じ席に上書き配置され生徒が消える）
-            this.removeFromArray(topIndex, this.dupBackTwoRowsSeatsIndex); // ここで配置した座標はchangeBackTwoRowsSeats()で使えないため、座席座標を削除する
-            this.removeFromArray(topIndex, this.dupFrontSeatsIndex); // ここで配置した座標はchangeFrontSeats()で使えないため、座席座標を削除する
-            this.removeFromArray(topIndex, this.dupFrontTwoRowsSeatsIndex); // ここで配置した座標はchangeFrontTwoRowsSeats()で使えないため、座席座標を削除する
-          })
-        },
-        changeBackTwoRowsSeats() { // 後ろ2列に固定する生徒を席替え
-          this.shuffle(this.dupBackTwoRowsSeatsIndex);
-          this.backTwoRowsConditions.forEach(backTwoRowsStudentName => {
-            if (this.getPositionFromWorkNextSeatsTable(backTwoRowsStudentName) !== false) return; // 既にplaceLeaders()等で配置済みならスキップ
-            if (!this.dupStudentsName.includes(backTwoRowsStudentName)) return; // 座席表から削除された生徒の条件が残っている場合はスキップ
-            if (!this.dupBackTwoRowsSeatsIndex.length) { // 後ろ2列に空き座席が残っていなければ配置できないので、restartFlagを立てて最初からやり直す（undefinedをshiftしてクラッシュするのを防ぐ）
-              this.restartFlag = true;
-              return;
-            }
-            let topIndex = this.dupBackTwoRowsSeatsIndex.shift(); // シャッフルしたインデックスを格納した配列の先頭を取り出す
-            // ----近づける/離す/性別/異なる座席チェック----
-            while (!this.checkNear(backTwoRowsStudentName, topIndex) || !this.checkFar(backTwoRowsStudentName, topIndex) || (this.isFixGender && !this.checkGender(backTwoRowsStudentName, topIndex)) || (this.isAllDifferent && !this.checkDifferent(backTwoRowsStudentName, topIndex))) { // いずれかの条件を満たさない間、繰り返す
-              if (this.calcNum > this.seatsNum) {
-                this.restartFlag = true;
-                break;
-              }
-              this.dupBackTwoRowsSeatsIndex.push(topIndex); // 取り出したインデックスを配列の最後にプッシュして
-              topIndex = this.dupBackTwoRowsSeatsIndex.shift(); // 配列先頭のインデックスを再度取り出す
-              this.calcNum += 1;
-            }
-            // ----ここまで----
-            this.workNextSeatsTable[topIndex[1]][topIndex[0]] = backTwoRowsStudentName; // 取り出したインデックスの位置に生徒名を保存
-            this.removeFromArray(topIndex, this.dupSeatsTableIndex); // ここで配置した生徒はshuffleSeats()で配置する必要がないため、有効な座席座標を削除
-            this.removeFromArray(backTwoRowsStudentName, this.dupStudentsName); // ここで配置した生徒はshuffleSeats()で配置する必要がないため、生徒名を削除
-            this.removeFromArray(backTwoRowsStudentName, this.dupNearFarStudentsName); // ここで配置した生徒は、changeNearFarSeats()で配置する必要がないため、生徒名を削除する
-            // 縦3列以下では前側と後ろ側の対象行が重なるため、他の行条件の座席座標からも削除する（しないと同じ席に上書き配置され生徒が消える）
-            this.removeFromArray(topIndex, this.dupFrontSeatsIndex); // ここで配置した座標はchangeFrontSeats()で使えないため、座席座標を削除する
-            this.removeFromArray(topIndex, this.dupFrontTwoRowsSeatsIndex); // ここで配置した座標はchangeFrontTwoRowsSeats()で使えないため、座席座標を削除する
-            this.removeFromArray(topIndex, this.dupBackSeatsIndex); // ここで配置した座標はchangeBackSeats()で使えないため、座席座標を削除する
+            this.placeStudent(studentName, this.takeSeatFor(studentName, candidates));
           })
         },
         changeNearFarSeats() { // 近づける/離す生徒を席替え
           this.shuffle(this.dupSeatsTableIndex);
           this.dupNearFarStudentsName.forEach(dupNearFarStudentName => {
-            let topIndex = this.dupSeatsTableIndex.shift(); // シャッフルしたインデックスを格納した配列の先頭を取り出す
-            // ----近づける/離す/性別/異なる座席チェック----
-            while (!this.checkNear(dupNearFarStudentName, topIndex) || !this.checkFar(dupNearFarStudentName, topIndex) || (this.isFixGender && !this.checkGender(dupNearFarStudentName, topIndex)) || (this.isAllDifferent && !this.checkDifferent(dupNearFarStudentName, topIndex))) { // いずれかの条件を満たさない間、繰り返す
-              if (this.calcNum > this.seatsNum) {
-                this.restartFlag = true;
-                break;
-              }
-              this.dupSeatsTableIndex.push(topIndex); // 取り出したインデックスを配列の最後にプッシュして
-              topIndex = this.dupSeatsTableIndex.shift(); // 配列先頭のインデックスを再度取り出す
-              this.calcNum += 1;
-            }
-            // ----ここまで----
-            this.workNextSeatsTable[topIndex[1]][topIndex[0]] = dupNearFarStudentName; // 取り出したインデックスの位置に生徒名を保存
-            this.removeFromArray(dupNearFarStudentName, this.dupStudentsName); // ここで配置した生徒はshuffleSeats()で配置する必要がないため、生徒名を削除する
+            const seat = this.takeSeatFor(dupNearFarStudentName, this.dupSeatsTableIndex);
+            this.workNextSeatsTable[seat[1]][seat[0]] = dupNearFarStudentName; // 取り出した座席に生徒名を保存
+            // ここで配置した生徒はshuffleSeats()で配置する必要がないため、生徒名を削除する。
+            // dupNearFarStudentsNameはこのループで回しているため、placeStudent()は使わない（ループ中に要素を消すと生徒を飛ばしてしまう）
+            this.removeName(this.dupStudentsName, dupNearFarStudentName);
           })
         },
         placeFixedSeats() { // 固定する生徒を配置
           this.fixConditions.forEach(fixCondition => {
             if (fixCondition[0] !== '') { // フォーム表示のため最後に['', '', '']が入ってしまっているので、そのときは処理しない
               const fixConditionName = fixCondition[0];
-              const fixConditionRow = fixCondition[1] - 1; // 入力された値とインデックスのずれを補正
-              const fixConditionCol = fixCondition[2] - 1; // 入力された値とインデックスのずれを補正
+              const fixIndex = [fixCondition[2] - 1, fixCondition[1] - 1]; // [左から何列目, 前から何列目]を、入力された値とインデックスのずれを補正して座標にする
               // 座席表から削除された生徒の条件が残っている場合はスキップ（存在しない生徒が配置されたり、座席だけが空振り消費されて席が足りなくなるのを防ぐ）
               if (!this.dupStudentsName.includes(fixConditionName)) return;
-              const fixIndex = [fixConditionCol, fixConditionRow]
               // 指定座席が有効な空き座席でない場合はスキップ（座席数の縮小で範囲外になった・行/列が未入力・無効な座席・他の条件と重複、のいずれか）
-              if (looseIndexOf(this.dupSeatsTableIndex, fixIndex) === -1) return;
-              this.workNextSeatsTable[fixConditionRow][fixConditionCol] = fixConditionName; // 固定する場所に配置
-
-              this.removeFromArray(fixIndex, this.dupSeatsTableIndex); // ここで配置した生徒はshuffleSeats()で配置する必要がないため、有効な座席座標を削除する
-              this.removeFromArray(fixConditionName, this.dupStudentsName); // ここで配置した生徒はshuffleSeats()で配置する必要がないため、生徒名を削除する
-              this.removeFromArray(fixConditionName, this.dupNearFarStudentsName); // ここで配置した生徒はchangeNearFarSeats()で配置する必要がないため、生徒名を削除する
-
-              this.removeFromArray(fixIndex, this.dupFrontSeatsIndex); // ここで配置した座標はchangeFrontSeats()で使えないため、座席座標を削除する
-              this.removeFromArray(fixIndex, this.dupFrontTwoRowsSeatsIndex); // ここで配置した座標はchangeFrontTwoRowsSeats()で使えないため、座席座標を削除する
-              this.removeFromArray(fixIndex, this.dupBackSeatsIndex); // ここで配置した座標はchangeBackSeats()で使えないため、座席座標を削除する
-              this.removeFromArray(fixIndex, this.dupBackTwoRowsSeatsIndex); // ここで配置した座標はchangeBackTwoRowsSeats()で使えないため、座席座標を削除する
+              if (!this.dupSeatsTableIndex.some(seat => isSameSeat(seat, fixIndex))) return;
+              this.placeStudent(fixConditionName, fixIndex); // 固定する場所に配置
             }
           })
         },
@@ -2771,10 +2567,17 @@
           const groupRow = Math.floor(row / this.groupSizeY);
           return groupRow * numGroupCols + groupCol;
         },
+        rowConditionOf(studentName) { // その生徒に指定された行条件（ROW_CONDITIONSの要素）を返す。なければundefined
+          return ROW_CONDITIONS.find(rowCondition => this[rowCondition.conditionsKey].includes(studentName));
+        },
+        isInRowConditionRange(studentName, seat) { // 座標seatが、その生徒に指定された行条件の範囲内か（行条件がなければtrue）
+          const rowCondition = this.rowConditionOf(studentName);
+          return !rowCondition || rowCondition.isTargetRow(seat[1], this.seatsSizeY);
+        },
         placeLeaders() { // 班長を各班に1人ずつ配置する
           const leaders = this.leaderConditions.filter(Boolean);
           if (leaders.length === 0) return;
-          if (this.groupSizeX === 'なし' || this.groupSizeY === 'なし') return;
+          if (!this.hasGroups) return;
 
           const numGroupCols = this.seatsSizeX / this.groupSizeX;
           const numGroupRows = this.seatsSizeY / this.groupSizeY;
@@ -2818,35 +2621,9 @@
             }
           }
 
-          // 班長の行条件に基づいて、有効な班のみにフィルタする関数
-          const self = this;
-          function getValidGroups(leaderName, groups) {
-            return groups.filter(gid => {
-              const seats = groupSeats[gid];
-              if (self.frontConditions.includes(leaderName)) {
-                return seats.some(s => s[1] === 0);
-              } else if (self.backConditions.includes(leaderName)) {
-                return seats.some(s => s[1] === self.seatsSizeY - 1);
-              } else if (self.frontTwoRowsConditions.includes(leaderName)) {
-                return seats.some(s => s[1] <= 1);
-              } else if (self.backTwoRowsConditions.includes(leaderName)) {
-                return seats.some(s => s[1] >= self.seatsSizeY - 2);
-              }
-              return true; // 行条件なしの班長はどの班でもOK
-            });
-          }
-
           // 行条件のある班長を先に配置し、その後に行条件なしの班長を配置する
-          const constrainedLeaders = [];
-          const unconstrainedLeaders = [];
-          remainingLeaders.forEach(name => {
-            if (this.frontConditions.includes(name) || this.backConditions.includes(name) ||
-              this.frontTwoRowsConditions.includes(name) || this.backTwoRowsConditions.includes(name)) {
-              constrainedLeaders.push(name);
-            } else {
-              unconstrainedLeaders.push(name);
-            }
-          });
+          const constrainedLeaders = remainingLeaders.filter(name => this.rowConditionOf(name));
+          const unconstrainedLeaders = remainingLeaders.filter(name => !this.rowConditionOf(name));
 
           const usedGroups = new Set(Object.keys(groupHasLeader).map(Number));
           const orderedLeaders = constrainedLeaders.concat(unconstrainedLeaders);
@@ -2854,8 +2631,10 @@
           orderedLeaders.forEach(leaderName => {
             if (this.restartFlag) return;
 
-            // この班長が配置可能な班のリストを取得（行条件でフィルタ + 使用済み班を除外）
-            const availableGroups = getValidGroups(leaderName, groupsNeedingLeader).filter(gid => !usedGroups.has(gid));
+            // この班長が配置可能な班のリストを取得（行条件の範囲内に空き座席がある班 + 使用済み班を除外）
+            const availableGroups = groupsNeedingLeader.filter(gid =>
+              !usedGroups.has(gid) && groupSeats[gid].some(seat => this.isInRowConditionRange(leaderName, seat))
+            );
             if (availableGroups.length === 0) {
               this.restartFlag = true;
               return;
@@ -2865,46 +2644,18 @@
             usedGroups.add(groupId);
 
             // 班内で行条件に合う座席を取得
-            let availableSeats = groupSeats[groupId].slice(0);
-            if (this.frontConditions.includes(leaderName)) {
-              availableSeats = availableSeats.filter(seat => seat[1] === 0);
-            } else if (this.backConditions.includes(leaderName)) {
-              availableSeats = availableSeats.filter(seat => seat[1] === this.seatsSizeY - 1);
-            } else if (this.frontTwoRowsConditions.includes(leaderName)) {
-              availableSeats = availableSeats.filter(seat => seat[1] <= 1);
-            } else if (this.backTwoRowsConditions.includes(leaderName)) {
-              availableSeats = availableSeats.filter(seat => seat[1] >= this.seatsSizeY - 2);
-            }
+            const availableSeats = groupSeats[groupId].filter(seat => this.isInRowConditionRange(leaderName, seat));
             if (availableSeats.length === 0) {
               this.restartFlag = true;
               return;
             }
             this.shuffle(availableSeats);
 
-            let topIndex = availableSeats.shift();
-            // ----近づける/離す/性別/異なる座席チェック----
-            while (!this.checkNear(leaderName, topIndex) || !this.checkFar(leaderName, topIndex) || (this.isFixGender && !this.checkGender(leaderName, topIndex)) || (this.isAllDifferent && !this.checkDifferent(leaderName, topIndex))) {
-              if (this.calcNum > this.seatsNum || availableSeats.length === 0) {
-                this.restartFlag = true;
-                break;
-              }
-              availableSeats.push(topIndex);
-              topIndex = availableSeats.shift();
-              this.calcNum += 1;
-            }
-            // ----ここまで----
+            const seat = this.takeSeatFor(leaderName, availableSeats);
             if (this.restartFlag) return;
 
-            this.workNextSeatsTable[topIndex[1]][topIndex[0]] = leaderName; // 取り出したインデックスの位置に班長名を保存
-
             // ここで配置した班長は他の配置処理で配置する必要がないため、各配列から削除する
-            this.removeFromArray(topIndex, this.dupSeatsTableIndex);
-            this.removeFromArray(leaderName, this.dupStudentsName);
-            this.removeFromArray(leaderName, this.dupNearFarStudentsName);
-            this.removeFromArray(topIndex, this.dupFrontSeatsIndex);
-            this.removeFromArray(topIndex, this.dupFrontTwoRowsSeatsIndex);
-            this.removeFromArray(topIndex, this.dupBackSeatsIndex);
-            this.removeFromArray(topIndex, this.dupBackTwoRowsSeatsIndex);
+            this.placeStudent(leaderName, seat);
           });
         },
         maxDistance(p1, p2) { // 2点の距離のmaxを返す。p1, p2は座標、たとえばp1=[1,2]
@@ -2965,8 +2716,7 @@
         checkDifferent(studentName, p) { // 引数の生徒を座標pに配置したとき、現在の座席と異なっているならtrue、現在の座席と同じならfalseを返す
           const studentIndex = this.studentsName.indexOf(studentName);
           const currentIndex = this.seatsTableIndex[studentIndex];
-          // 配列を比較するときは厳密比較になるので文字列に変換
-          return currentIndex.toString() !== p.toString();
+          return !isSameSeat(currentIndex, p);
         },
         getPositionFromWorkNextSeatsTable(studentName) { // 引数の生徒が席替え後座席テーブル（計算用の作業領域）にすでにいればその座標を、いなければfalseを返す
           let nextSeatsRowNum = 0; // 行インデックス、y座標
@@ -2986,7 +2736,7 @@
             this.genderTable.push(Array(this.seatsSizeX).fill('')) // すべての席に性別が未入力な状態でテーブルを作成
           }
         },
-        remakeGenderTable() { // genderTableを作成
+        remakeGenderTable() { // genderTableを新しい座席数で作り直す（範囲内の性別は残す）
           const genderTableMemory = this.genderTable.splice(0)
           for (let i = 0; i < this.seatsSizeY; i++) {
             this.genderTable.push(Array(this.seatsSizeX).fill('')) // すべての席に性別が未入力な状態でテーブルを作成
@@ -2999,23 +2749,22 @@
             }
           }
         },
-        removeFromArray(target, array) {
-          const deleteIndex = looseIndexOf(array, target); // 削除したいtargetがある配列arrayのインデックスを取得
-          if (deleteIndex !== -1) { // targetが配列arrayになければ返り値が-1となるので、そのときは削除しない
-            array.splice(deleteIndex, 1); // arrayからtargetを削除する
-          }
+        removeSeat(seats, seat) { // 座標の配列seatsから座標seatを1つ削除する（なければ何もしない）
+          const deleteIndex = seats.findIndex(s => isSameSeat(s, seat));
+          if (deleteIndex !== -1) seats.splice(deleteIndex, 1);
         },
-        reverseSeats() {
-          for (let i = 0; i < fromRows.length; i++) {
-            const fromSeat = this.nextSeatsTable[fromRows[i]][fromCols[i]];
-            const toSeat = this.nextSeatsTable[toRows[i]][toCols[i]];
-            this.nextSeatsTable[fromRows[i]].splice(fromCols[i], 1, toSeat);
-            this.nextSeatsTable[toRows[i]].splice(toCols[i], 1, fromSeat);
-          }
-          fromRows.splice(0);
-          fromCols.splice(0);
-          toRows.splice(0);
-          toCols.splice(0);
+        removeName(names, name) { // 生徒名の配列namesから生徒名nameを1つ削除する（なければ何もしない）
+          const deleteIndex = names.indexOf(name);
+          if (deleteIndex !== -1) names.splice(deleteIndex, 1);
+        },
+        reverseSeats() { // ドラッグで入れ替えた座席をnextSeatsTableに反映する
+          pendingSwaps.forEach(({ from, to }) => {
+            const fromSeat = this.nextSeatsTable[from.row][from.col];
+            const toSeat = this.nextSeatsTable[to.row][to.col];
+            this.nextSeatsTable[from.row].splice(from.col, 1, toSeat);
+            this.nextSeatsTable[to.row].splice(to.col, 1, fromSeat);
+          });
+          pendingSwaps.splice(0);
         },
         setSortableJS() { // sortableJSをフォームにセット
           // 前回生成したインスタンスを破棄する。座席数変更時は古いDOMごと消えるが、
@@ -3032,16 +2781,12 @@
               isReverseSeats = true;
             },
             onEnd: function (evt) {
-              const fromParts = evt.from.id.split('-');
-              const fromRow = parseInt(fromParts[1]);
-              const fromCol = parseInt(fromParts[2]);
-              const toParts = evt.to.id.split('-');
-              const toRow = parseInt(toParts[1]);
-              const toCol = parseInt(toParts[2]);
-              fromRows.push(fromRow);
-              fromCols.push(fromCol);
-              toRows.push(toRow);
-              toCols.push(toCol);
+              // 座席のidは「nextSeatsRow-行-列」の形式
+              const seatOf = el => {
+                const parts = el.id.split('-');
+                return { row: parseInt(parts[1]), col: parseInt(parts[2]) };
+              };
+              pendingSwaps.push({ from: seatOf(evt.from), to: seatOf(evt.to) });
             },
           };
           if (isSortableCreatedForSp) { // スマホでは指でのスクロールとドラッグが衝突するため、長押しでドラッグ開始にする
@@ -3074,7 +2819,7 @@
           // 一覧が壊れていると（不正なJSONや配列以外）、ここで例外になって復元ダイアログが開かず保存もできなくなり、
           // localStorageを手で消さない限り保存・復元が使えなくなる。読めない一覧は空として扱い、次の保存で作り直す
           try {
-            const list = JSON.parse(localStorage.getItem('sekigae_saved_list'));
+            const list = JSON.parse(readStorage('sekigae_saved_list'));
             return Array.isArray(list) ? list : [];
           } catch (e) {
             return [];
@@ -3102,7 +2847,7 @@
               window.print();
               // 再描画で座席のDOMが作り直されているため、席替えフロー（changeSeats）と同様に
               // SortableJSを再セットする。これをしないと印刷後にドラッグできなくなる
-              setTimeout(this.setSortableJS, 100);
+              setTimeout(this.setSortableJS, SORTABLE_SETUP_DELAY_MS);
             });
           });
         },
@@ -3148,9 +2893,7 @@
             // 再描画（isRenderNextSeatsTableのオフ→オン）で座席のDOMが作り直されるため、描画の完了を待って
             // 印刷（printSeats）と同様にSortableJSを再セットする。これをしないと保存後にドラッグできなくなる
             this.$nextTick(function () {
-              this.$nextTick(function () {
-                setTimeout(this.setSortableJS, 100);
-              });
+              this.setSortableJSAfterRender();
             });
           }
 
@@ -3167,21 +2910,37 @@
             groupSizeX: this.groupSizeX,
             groupSizeY: this.groupSizeY,
           };
-          localStorage.setItem('sekigae_data_' + id, JSON.stringify(data));
-
           list.push({ id: id, name: name, savedAt: new Date().toISOString() });
-          localStorage.setItem('sekigae_saved_list', JSON.stringify(list));
+          // 容量超過やストレージを使えない設定のときは書き込めないので、ダイアログを開いたままエラーを表示する。
+          // 一覧に載らない本体が残らないよう、一覧の書き込みに失敗したら書き込んだ本体を消す
+          // （上書き時は元の本体も消えるが、一覧にあって本体が無い項目は復元を押しても何も起きないだけで済む）
+          const dataKey = 'sekigae_data_' + id;
+          let isSaved = writeStorage(dataKey, JSON.stringify(data));
+          if (isSaved && !writeStorage('sekigae_saved_list', JSON.stringify(list))) {
+            removeStorage(dataKey);
+            isSaved = false;
+          }
+          if (!isSaved) {
+            this.isShowOverwriteConfirm = false;
+            this.saveNameError = '保存できませんでした。ブラウザの保存容量がいっぱいか、保存できない設定になっています';
+            return;
+          }
 
           this.isShowSaveDialog = false;
           this.isShowOverwriteConfirm = false;
           this.saveName = '';
         },
         restoreByName(id) { // IDを指定して復元する
-          const dataStr = localStorage.getItem('sekigae_data_' + id);
+          const dataStr = readStorage('sekigae_data_' + id);
           if (!dataStr) {
             return;
           }
-          const data = JSON.parse(dataStr);
+          let data;
+          try {
+            data = JSON.parse(dataStr);
+          } catch (e) {
+            return; // 本体のJSONが壊れているときは何も変えない（本体が無いときと同じ）
+          }
           // 座席数が変わらない復元ではwatcher経由のmakeNextSeatsTable()が走らないため、
           // 復元前のドラッグ未反映キューが残って復元結果に適用されないよう、ここで破棄する
           this.clearPendingSwaps();
@@ -3204,9 +2963,7 @@
             // 空席→名前入りでキー（uniqueKey）が変わり座席のDOMが作り直されるため、
             // 席替えフロー（changeSeats）と同様にDOM更新後にSortableJSを再セットする。
             // これをしないと復元直後にドラッグできない（watcher側の再セットは名前反映前のDOMに付いてしまう）
-            this.$nextTick(function () {
-              setTimeout(this.setSortableJS, 100);
-            });
+            this.setSortableJSAfterRender();
           });
           // 条件は保存していないため、復元した座席と整合させるためデフォルトへリセットする
           this.nearConditions = [['', '', '']];
@@ -3227,10 +2984,10 @@
           if (!confirm('「' + name + '」を削除しますか？')) {
             return;
           }
-          localStorage.removeItem('sekigae_data_' + id);
+          removeStorage('sekigae_data_' + id);
           let list = this.getSavedList();
           list = list.filter(function (item) { return item.id !== id; });
-          localStorage.setItem('sekigae_saved_list', JSON.stringify(list));
+          writeStorage('sekigae_saved_list', JSON.stringify(list));
           this.savedList = list;
         },
         formatDate(isoString) { // ISO日付文字列を表示用にフォーマットする
@@ -3241,6 +2998,21 @@
           const hours = ('0' + d.getHours()).slice(-2);
           const minutes = ('0' + d.getMinutes()).slice(-2);
           return year + '/' + month + '/' + day + ' ' + hours + ':' + minutes;
+        },
+        resizeTables() { // 座席数（横・縦）の変更に合わせて、距離の選択肢と各テーブルを作り直す
+          const maxXY = Math.max(this.seatsSizeX, this.seatsSizeY);
+          this.distanceOptions = [...Array(maxXY - 1)].map((_, i) => i); // 距離の選択肢を変更
+          this.remakeSeatsTable(); // 現在の座席テーブルを新しい大きさで作り直す
+          this.makeNextSeatsTable() // 次の座席テーブルを新しい大きさで作り直す
+          this.remakeGenderTable() // 性別テーブルを新しい大きさで作り直す
+          this.$nextTick(function () { // DOMの更新を待ってから
+            this.setSortableJS(); // sortableJSをフォームにセット
+          })
+        },
+        setSortableJSAfterRender() { // DOMの更新を待ってからSortableJSを座席にセットし直す（座席のDOMが作り直されたときに使う）
+          this.$nextTick(function () {
+            setTimeout(this.setSortableJS, SORTABLE_SETUP_DELAY_MS);
+          });
         },
         labelActiveDialogs() { // Vuetify2のv-dialogはrole="dialog"要素へ名前を付与する手段がないため、開いているダイアログにv-card__titleからアクセシブルネームを補う
           this.$nextTick(function () {
@@ -3262,14 +3034,7 @@
         this.dupSeatsTableIndex = []; // 上記の複製、席替えの際に破壊的にデータを取り出していく
         this.dupStudentsName = []; // 生徒の名前配列の複製、席替えの際に破壊的にデータを取り出していく
         this.dupNearFarStudentsName = []; // 近づける/離す生徒の名前の複製
-        this.frontSeatsIndex = []; // 最前列のインデックス
-        this.dupFrontSeatsIndex = []; // 上記の複製
-        this.frontTwoRowsSeatsIndex = []; // 前2列のインデックス
-        this.dupFrontTwoRowsSeatsIndex = []; // 上記の複製
-        this.backSeatsIndex = []; // 最後列のインデックス
-        this.dupBackSeatsIndex = []; // 上記の複製
-        this.backTwoRowsSeatsIndex = []; // 後ろ2列のインデックス
-        this.dupBackTwoRowsSeatsIndex = []; // 上記の複製
+        this.rowSeatsIndex = {}; // 行条件（ROW_CONDITIONSのkey）ごとの、範囲内の有効な座席のインデックス。席替えの際に破壊的にデータを取り出していく
         this.workNextSeatsTable = []; // 席替え後座席テーブルの計算用作業領域。changeSeats()内で毎回作り直し、結果を最後に一度だけnextSeatsTableへ反映する
         this.restartFlag = false; // 条件を満たしていないとき、changeSeats()の最初からリスタートする制御用フラグ
 
@@ -3298,12 +3063,12 @@
 
         // 新機能モーダルの表示判定
         const newFeatureKey = 'newFeatureModal_v5';
-        if (!localStorage.getItem(newFeatureKey)) {
+        if (!readStorage(newFeatureKey)) {
           // ランディングモーダルが閉じられた後に表示する
           const unwatch = this.$watch('landing', (newVal) => {
             if (!newVal) {
               this.showNewFeatureModal = true;
-              localStorage.setItem(newFeatureKey, 'true');
+              writeStorage(newFeatureKey, 'true');
               unwatch();
             }
           });
@@ -3361,160 +3126,32 @@
         seatsSizeX: { // テーブルの横座席数が変わったら
           handler: function () {
             this.limitedSeatsOptionsX = [...Array(this.seatsSizeX)].map((_, i) => i + 1); // 固定する選択肢を変更
-            const maxXY = Math.max(this.seatsSizeX, this.seatsSizeY);
-            this.distanceOptions = [...Array(maxXY - 1)].map((_, i) => i); // 距離の選択肢を変更
-            this.remakeSeatsTable(); // 現在の座席テーブルを新しい大きさで作り直す
-            this.makeNextSeatsTable() // 次の座席テーブルを新しい大きさで作り直す
-            this.remakeGenderTable() // 性別テーブルを新しい大きさで作り直す
-            switch (this.seatsSizeX) { // 班の大きさとデフォルト値を変更する
-              case 1:
-                this.groupSizeOptionsX = ['なし'];
-                this.groupSizeX = 'なし'
-                break;
-              case 2:
-                this.groupSizeOptionsX = ['なし'];
-                this.groupSizeX = 'なし'
-                break;
-              case 3:
-                this.groupSizeOptionsX = ['なし'];
-                this.groupSizeX = 'なし'
-                break;
-              case 4:
-                this.groupSizeOptionsX = ['なし', 2];
-                this.groupSizeX = 2
-                break;
-              case 5:
-                this.groupSizeOptionsX = ['なし'];
-                this.groupSizeX = 'なし'
-                break;
-              case 6:
-                this.groupSizeOptionsX = ['なし', 2, 3];
-                this.groupSizeX = 2
-                break;
-              case 7:
-                this.groupSizeOptionsX = ['なし'];
-                this.groupSizeX = 'なし'
-                break;
-              case 8:
-                this.groupSizeOptionsX = ['なし', 2, 4];
-                this.groupSizeX = 2
-                break;
-              case 9:
-                this.groupSizeOptionsX = ['なし', 3];
-                this.groupSizeX = 3
-                break;
-              case 10:
-                this.groupSizeOptionsX = ['なし', 2, 5];
-                this.groupSizeX = 2
-                break;
-              case 11:
-                this.groupSizeOptionsX = ['なし'];
-                this.groupSizeX = 'なし'
-                break;
-              case 12:
-                this.groupSizeOptionsX = ['なし', 2, 3, 4, 6];
-                this.groupSizeX = 2
-                break;
-            }
-            this.$nextTick(function () { // DOMの更新を待ってから
-              this.setSortableJS(); // sortableJSをフォームにセット
-            })
+            this.resizeTables();
+            const rule = GROUP_SIZE_RULES[this.seatsSizeX]; // 班の大きさの選択肢とデフォルト値を変更する
+            this.groupSizeOptionsX = rule.options;
+            this.groupSizeX = rule.defaultX;
           }
         },
         seatsSizeY: { // テーブルの縦座席数が変わったら
           handler: function () {
-            this.limitedSeatsOptionsY = [...Array(this.seatsSizeY)].map((_, i) => i + 1) // 固定する選択肢を変更
-            const maxXY = Math.max(this.seatsSizeX, this.seatsSizeY);
-            this.distanceOptions = [...Array(maxXY - 1)].map((_, i) => i); // 距離の選択肢を変更
-            this.remakeSeatsTable(); // 現在の座席テーブルを新しい大きさで作り直す
-            this.makeNextSeatsTable() // 次の座席テーブルを新しい大きさで作り直す
-            this.remakeGenderTable() // 性別テーブルを新しい大きさで作り直す
-            switch (this.seatsSizeY) { // 班の大きさとデフォルト値を変更する
-              case 1:
-                this.groupSizeOptionsY = ['なし'];
-                this.groupSizeY = 'なし'
-                break;
-              case 2:
-                this.groupSizeOptionsY = ['なし'];
-                this.groupSizeY = 'なし'
-                break;
-              case 3:
-                this.groupSizeOptionsY = ['なし'];
-                this.groupSizeY = 'なし'
-                break;
-              case 4:
-                this.groupSizeOptionsY = ['なし', 2];
-                this.groupSizeY = 2
-                break;
-              case 5:
-                this.groupSizeOptionsY = ['なし'];
-                this.groupSizeY = 'なし'
-                break;
-              case 6:
-                this.groupSizeOptionsY = ['なし', 2, 3];
-                this.groupSizeY = 3
-                break;
-              case 7:
-                this.groupSizeOptionsY = ['なし'];
-                this.groupSizeY = 'なし'
-                break;
-              case 8:
-                this.groupSizeOptionsY = ['なし', 2, 4];
-                this.groupSizeY = 2
-                break;
-              case 9:
-                this.groupSizeOptionsY = ['なし', 3];
-                this.groupSizeY = 3
-                break;
-              case 10:
-                this.groupSizeOptionsY = ['なし', 2, 5];
-                this.groupSizeY = 2
-                break;
-              case 11:
-                this.groupSizeOptionsY = ['なし'];
-                this.groupSizeY = 'なし'
-                break;
-              case 12:
-                this.groupSizeOptionsY = ['なし', 2, 3, 4, 6];
-                this.groupSizeY = 2
-                break;
-            }
-            this.$nextTick(function () { // DOMの更新を待ってから
-              this.setSortableJS(); // sortableJSをフォームにセット
-            })
-          }
-        },
-        frontConditions: {
-          handler: function () {
-            this.disabledStudentsName = this.frontConditions.concat(this.frontTwoRowsConditions, this.backTwoRowsConditions, this.backConditions);
-            this.disabledStudentsName = this.disabledStudentsName.filter(Boolean); // 空白を削除
-          }
-        },
-        frontTwoRowsConditions: {
-          handler: function () {
-            this.disabledStudentsName = this.frontConditions.concat(this.frontTwoRowsConditions, this.backTwoRowsConditions, this.backConditions);
-            this.disabledStudentsName = this.disabledStudentsName.filter(Boolean); // 空白を削除
-          }
-        },
-        backConditions: {
-          handler: function () {
-            this.disabledStudentsName = this.frontConditions.concat(this.frontTwoRowsConditions, this.backTwoRowsConditions, this.backConditions);
-            this.disabledStudentsName = this.disabledStudentsName.filter(Boolean); // 空白を削除
-          }
-        },
-        backTwoRowsConditions: {
-          handler: function () {
-            this.disabledStudentsName = this.frontConditions.concat(this.frontTwoRowsConditions, this.backTwoRowsConditions, this.backConditions);
-            this.disabledStudentsName = this.disabledStudentsName.filter(Boolean); // 空白を削除
-          }
-        },
-        leaderConditions: {
-          handler: function () {
-            this.disabledLeaderStudentsName = this.leaderConditions.filter(Boolean);
+            this.limitedSeatsOptionsY = [...Array(this.seatsSizeY)].map((_, i) => i + 1); // 固定する選択肢を変更
+            this.resizeTables();
+            const rule = GROUP_SIZE_RULES[this.seatsSizeY]; // 班の大きさの選択肢とデフォルト値を変更する
+            this.groupSizeOptionsY = rule.options;
+            this.groupSizeY = rule.defaultY;
           }
         },
       },
       computed: {
+        hasGroups() { // 班の大きさが横・縦とも指定されているか（「なし」でないか）
+          return this.groupSizeX !== NO_GROUP && this.groupSizeY !== NO_GROUP;
+        },
+        disabledStudentsName() { // 行条件のいずれかで選択済みの生徒名。行条件の選択肢でdisableにする
+          return this.frontConditions.concat(this.frontTwoRowsConditions, this.backTwoRowsConditions, this.backConditions).filter(Boolean);
+        },
+        disabledLeaderStudentsName() { // 班長に選択済みの生徒名。班長の選択肢でdisableにする
+          return this.leaderConditions.filter(Boolean);
+        },
         rowConditionsStudentsName() {
           return this.studentsName.map(studentName => {
             return {
@@ -3539,13 +3176,13 @@
             .split(/[\s\u3000]+/)
             .filter(function (name) { return name !== ''; });
         },
-        hasNextSeatsResult() { // \u5e2d\u66ff\u3048\u7d50\u679c\u304c\u5b58\u5728\u3059\u308b\u304b\u3069\u3046\u304b\u3002\u5e2d\u66ff\u3048\u524d\u30fb\u5ea7\u5e2d\u6570\u5909\u66f4\u76f4\u5f8c\u306ffalse
+        hasNextSeatsResult() { // 席替え結果が存在するかどうか。席替え前・座席数変更直後はfalse
           return this.nextSeatsTable.some(seatsRow => seatsRow.some(seat => seat !== ''));
         },
-        printTeacherViewTable() { // \u5370\u52372\u30da\u30fc\u30b8\u76ee\u7528\u3002\u6559\u58c7\u5074\u304b\u3089\u898b\u305f\u5ea7\u5e2d\u8868\uff1dnextSeatsTable\u3092180\u5ea6\u56de\u8ee2\uff08\u884c\u30fb\u5217\u3068\u3082\u9006\u9806\uff09\u3057\u305f\u914d\u7f6e\u3002
-          // col/row\u306b\u306f\u5143\u30c6\u30fc\u30d6\u30eb\u306e\u5ea7\u6a19\u3092\u6b8b\u3057\u3001\u6027\u5225\u8272\u306e\u5224\u5b9a\uff08getColorByNextSeat\uff09\u306b\u4f7f\u3046\u3002
-          // \u73ed\u306e\u533a\u5207\u308a\u306f1\u30da\u30fc\u30b8\u76ee\u306e\u300c(index+1)%groupSize==0\u304b\u3064\u672b\u5c3e\u4ee5\u5916\u300d\u306e\u93e1\u6620\u3057\u3067\u3001
-          // \u5143\u306e\u5ea7\u6a19\u3067\u306f\u300cindex%groupSize==0\u304b\u3064\u5148\u982d\u4ee5\u5916\u300d\u306e\u30bb\u30eb\u306e\u5f8c\u308d\u306b\u6765\u308b\uff08groupSize\u304c\u300c\u306a\u3057\u300d\u306e\u3068\u304d\u306f\u5e38\u306bfalse\uff09
+        printTeacherViewTable() { // 印刷2ページ目用。教壇側から見た座席表＝nextSeatsTableを180度回転（行・列とも逆順）した配置。
+          // col/rowには元テーブルの座標を残し、性別色の判定（getColorByNextSeat）に使う。
+          // 班の区切りは1ページ目の鏡映しになる。1ページ目で列col-1の右（行row-1の下）にある区切りは、
+          // 逆順に並べると列col（行row）の後ろに来る
           const sourceTable = this.nextSeatsTable;
           const rows = [];
           for (let row = this.seatsSizeY - 1; row >= 0; row--) {
@@ -3555,10 +3192,10 @@
                 name: sourceTable[row][col],
                 col: col,
                 row: row,
-                gapRight: col % this.groupSizeX === 0 && col !== 0,
+                gapRight: col !== 0 && this.hasGroupGapRight(col - 1),
               });
             }
-            rows.push({ cells: cells, gapBelow: row % this.groupSizeY === 0 && row !== 0 });
+            rows.push({ cells: cells, gapBelow: row !== 0 && this.hasPrintGroupGapBelow(row - 1) });
           }
           return rows;
         }
