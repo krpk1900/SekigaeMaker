@@ -2358,15 +2358,19 @@
           });
           remainingStudents.forEach(student => { // 生徒を一人取り出す
             let topIndex = this.dupSeatsTableIndex.shift(); // シャッフルしたインデックスを格納した配列の先頭を取り出す
+            let triedSeatsNum = 1; // この生徒について試した座席の数
             // 性別固定: 座席の性別が生徒の性別と一致するか／異なる席: 元の座席と違うか。満たさない間、別の座席を試す
             while ((this.isFixGender && this.genderTable[topIndex[1]][topIndex[0]] !== student.gender) || (this.isAllDifferent && student.originalSeat[0] === topIndex[0] && student.originalSeat[1] === topIndex[1])) {
-              if (this.calcNum > this.seatsNum) {
+              // 残りの座席をすべて試しても条件を満たす席がないときだけ、行き詰まりとして最初からやり直す。
+              // 全生徒で共有の計算回数（calcNum）を上限にすると、座席数が多く性別固定のときは
+              // 席が残っていても上限に達してしまい、配置可能なのに500回のやり直しを使い切ってエラーになっていた
+              if (triedSeatsNum > this.dupSeatsTableIndex.length) {
                 this.restartFlag = true;
                 break;
               }
               this.dupSeatsTableIndex.push(topIndex); // 取り出したインデックスを配列の最後にプッシュして
               topIndex = this.dupSeatsTableIndex.shift(); // 配列先頭のインデックスを再度取り出す
-              this.calcNum += 1;
+              triedSeatsNum += 1;
             }
             this.workNextSeatsTable[topIndex[1]][topIndex[0]] = student.name; // 取り出したインデックスの位置に生徒名を保存
           })
