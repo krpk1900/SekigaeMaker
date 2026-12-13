@@ -37,7 +37,7 @@ async function openApp(page) {
   await page.goto(INDEX_HTML, { waitUntil: 'networkidle' });
   await page.evaluate(() => {
     localStorage.clear();
-    localStorage.setItem('newFeatureModal_v4', 'true');
+    localStorage.setItem('newFeatureModal_v5', 'true');
   });
   await page.reload({ waitUntil: 'networkidle' });
   await page.getByRole('button', { name: 'スキップ' }).click();

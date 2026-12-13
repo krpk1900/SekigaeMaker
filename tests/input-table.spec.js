@@ -38,7 +38,7 @@ test.describe('今の座席（入力テーブル）', () => {
     await page.goto(INDEX_HTML, { waitUntil: 'networkidle' });
     await page.evaluate(() => {
       localStorage.clear();
-      localStorage.setItem('newFeatureModal_v4', 'true'); // 新機能モーダルを抑止
+      localStorage.setItem('newFeatureModal_v5', 'true'); // 新機能モーダルを抑止
     });
     await page.reload({ waitUntil: 'networkidle' });
     // 起動時の案内モーダルを閉じる（クリックを遮らないように）

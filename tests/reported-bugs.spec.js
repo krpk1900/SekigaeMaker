@@ -22,7 +22,7 @@ async function openApp(page) {
   await page.goto(INDEX_HTML, { waitUntil: 'networkidle' });
   await page.evaluate(() => {
     localStorage.clear();
-    localStorage.setItem('newFeatureModal_v4', 'true'); // 新機能モーダルを抑止
+    localStorage.setItem('newFeatureModal_v5', 'true'); // 新機能モーダルを抑止
   });
   await page.reload({ waitUntil: 'networkidle' });
   await page.getByRole('button', { name: 'スキップ', exact: true }).click();

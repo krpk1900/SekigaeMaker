@@ -21,7 +21,7 @@ async function loadAt(page, width, height = 800) {
 // 実UI操作のテストで、起動時のモーダルがクリックを遮らないようにする
 async function loadReady(page, width, height = 800) {
   await loadAt(page, width, height);
-  await page.evaluate(() => { localStorage.setItem('newFeatureModal_v4', 'true'); });
+  await page.evaluate(() => { localStorage.setItem('newFeatureModal_v5', 'true'); });
   await page.reload({ waitUntil: 'networkidle' });
   await page.getByRole('button', { name: 'スキップ', exact: true }).click();
   await expect(page.locator('.v-dialog__content--active')).toHaveCount(0);
@@ -128,12 +128,12 @@ test.describe('ようこそダイアログと新機能モーダル', () => {
     const newFeature = activeDialog(page, '新機能のお知らせ');
     await expect(landing).toBeVisible();
     await expect(newFeature).toHaveCount(0); // ようこそが開いている間は新機能モーダルは出ない
-    expect(await page.evaluate(() => localStorage.getItem('newFeatureModal_v4'))).toBeNull();
+    expect(await page.evaluate(() => localStorage.getItem('newFeatureModal_v5'))).toBeNull();
 
     await landing.getByRole('button', { name: 'スキップ', exact: true }).click();
     await expect(landing).toHaveCount(0);
     await expect(newFeature).toBeVisible();
-    expect(await page.evaluate(() => localStorage.getItem('newFeatureModal_v4'))).toBe('true');
+    expect(await page.evaluate(() => localStorage.getItem('newFeatureModal_v5'))).toBe('true');
 
     await newFeature.getByRole('button', { name: '閉じる', exact: true }).click();
     await expect(newFeature).toHaveCount(0);

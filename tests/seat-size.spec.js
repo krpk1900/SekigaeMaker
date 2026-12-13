@@ -21,7 +21,7 @@ async function openApp(page) {
   await page.goto(INDEX_HTML, { waitUntil: 'networkidle' });
   await page.evaluate(() => {
     localStorage.clear();
-    localStorage.setItem('newFeatureModal_v4', 'true'); // 新機能モーダルを抑止
+    localStorage.setItem('newFeatureModal_v5', 'true'); // 新機能モーダルを抑止
   });
   await page.reload({ waitUntil: 'networkidle' });
   await page.getByRole('button', { name: 'スキップ' }).click();
@@ -397,7 +397,7 @@ test.describe('班サイズの選択肢とデフォルト値（座席数ごと�
   });
 
   test('実UI：座席数を変えると班サイズのセレクトの選択肢と表示値が切り替わる', async ({ page }) => {
-    await page.evaluate(() => { localStorage.setItem('newFeatureModal_v4', 'true'); });
+    await page.evaluate(() => { localStorage.setItem('newFeatureModal_v5', 'true'); });
     await openApp(page);
 
     expect(await readSelectItems(page, 'groupX')).toEqual(['なし', '2', '3']);

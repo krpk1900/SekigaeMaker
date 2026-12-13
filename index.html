@@ -1498,6 +1498,7 @@
                             <v-icon style="float: right;" aria-label="閉じる" @click="updateInformation = false">mdi-close</v-icon>
                           </v-card-title>
                           <v-card-text style="margin-top: 20px;">
+                            2026.12.14　座席の名前をEnterキーで改行できるようになりました。<br>
                             2026.07.21　席替え後の座席表を印刷できるようになりました。<br>
                             2026.07.08　スマホに対応しました。<br>
                             2026.07.08　席替えボタンを画面下部に固定しました。<br>
@@ -1815,6 +1816,17 @@
             <v-card-text style="margin-top: 20px; color: #5a5a5a; font-size: 16px; font-weight: 600;">
               <div style="margin-bottom: 20px;">
                 <div style="margin-bottom: 8px;">
+                  <span style="font-size: 14px; color: #999;">2026.12.14</span>
+                </div>
+                <div style="font-size: 18px; font-weight: 700; margin-bottom: 8px;">
+                  座席の名前を改行できるようになりました！
+                </div>
+                <div style="font-size: 14px;">
+                  座席に名前を入力するときにEnterキーを押すと、改行できます（3行まで）。苗字と名前を分けて書いたり、長い名前を見やすく表示したりできます。席替え後の座席表や印刷にも反映されます。
+                </div>
+              </div>
+              <div>
+                <div style="margin-bottom: 8px;">
                   <span style="font-size: 14px; color: #999;">2026.07.21</span>
                 </div>
                 <div style="font-size: 18px; font-weight: 700; margin-bottom: 8px;">
@@ -1822,17 +1834,6 @@
                 </div>
                 <div style="font-size: 14px;">
                   印刷ボタンを押すと、生徒側から見た座席表と教壇側から見た座席表をまとめて印刷できます。PDFとして保存することもできます。
-                </div>
-              </div>
-              <div>
-                <div style="margin-bottom: 8px;">
-                  <span style="font-size: 14px; color: #999;">2026.06.10</span>
-                </div>
-                <div style="font-size: 18px; font-weight: 700; margin-bottom: 8px;">
-                  一度入力した条件を削除できるようになりました！
-                </div>
-                <div style="font-size: 14px;">
-                  入力した条件の右側に表示される削除ボタンを押すことで、条件を個別に削除できるようになりました。
                 </div>
               </div>
             </v-card-text>
@@ -3307,7 +3308,7 @@
         window.addEventListener('resize', this.onResize);
 
         // 新機能モーダルの表示判定
-        const newFeatureKey = 'newFeatureModal_v4';
+        const newFeatureKey = 'newFeatureModal_v5';
         if (!localStorage.getItem(newFeatureKey)) {
           // ランディングモーダルが閉じられた後に表示する
           const unwatch = this.$watch('landing', (newVal) => {

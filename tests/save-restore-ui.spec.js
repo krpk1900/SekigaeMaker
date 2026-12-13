@@ -14,7 +14,7 @@ async function openApp(page) {
   await page.goto(INDEX_HTML, { waitUntil: 'networkidle' });
   await page.evaluate(() => {
     localStorage.clear();
-    localStorage.setItem('newFeatureModal_v4', 'true');
+    localStorage.setItem('newFeatureModal_v5', 'true');
   });
   await page.reload({ waitUntil: 'networkidle' });
   await page.evaluate(() => { app.landing = false; });
@@ -26,7 +26,7 @@ async function openAppWithStorage(page, entries) {
   await page.goto(INDEX_HTML, { waitUntil: 'networkidle' });
   await page.evaluate((entries) => {
     localStorage.clear();
-    localStorage.setItem('newFeatureModal_v4', 'true');
+    localStorage.setItem('newFeatureModal_v5', 'true');
     for (const [key, value] of Object.entries(entries)) localStorage.setItem(key, value);
   }, entries);
   await page.reload({ waitUntil: 'networkidle' });
