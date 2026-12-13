@@ -279,12 +279,11 @@ test.describe('座席数の変更（サイドバーのセレクト）', () => {
       sortable.options.onSort();
       sortable.options.onEnd({ from: fromSpan, to: toSpan });
     });
-    expect(await page.evaluate(() => [fromRows.length, isReverseSeats])).toEqual([1, true]);
+    expect(await page.evaluate(() => [pendingSwaps.length, isReverseSeats])).toEqual([1, true]);
 
     // 縦を6→4に縮小すると、キューの座標(6行目)は新テーブルの範囲外になる
     await chooseSeatsSize(page, undefined, 4);
-    expect(await page.evaluate(() => [fromRows.length, fromCols.length, toRows.length, toCols.length, isReverseSeats]))
-      .toEqual([0, 0, 0, 0, false]);
+    expect(await page.evaluate(() => [pendingSwaps.length, isReverseSeats])).toEqual([0, false]);
 
     // 席替えボタン（beforeChangeSeats→reverseSeats経路）でクラッシュしない
     await clickChangeSeats(page);

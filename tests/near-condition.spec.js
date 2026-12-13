@@ -108,4 +108,36 @@ test.describe('近づける条件（nearConditions）', () => {
       expect(maxDistance(posNakagawa, posNagase)).toBeLessThanOrEqual(1);
     }
   });
+
+  // 以前は行条件・近づける/離す・班長の配置で、全生徒で共有の計算回数（calcNum）を上限に行き詰まりを判定していた。
+  // 条件の生徒が多いと候補の座席が残っていても上限に達し、配置できるのに500回のやり直しを使い切って
+  // 「条件を満たす席の配置が存在しません」になっていた（このケースでは旧実装で約95%がエラー）
+  test('隣り合う近づける条件を15本つないでも（4x4・男女固定ON）、誤ってエラーにならない', async ({ page }) => {
+    const result = await page.evaluate(async () => {
+      app.seatsSizeX = 4;
+      app.seatsSizeY = 4;
+      await app.$nextTick();
+      const names = [...Array(16)].map((_, i) => 'S' + i);
+      for (let row = 0; row < 4; row++) {
+        app.seatsTable.splice(row, 1, names.slice(row * 4, row * 4 + 4));
+        app.genderTable.splice(row, 1, [0, 1, 2, 3].map(col => (row + col) % 2 ? 'female' : 'male'));
+      }
+      app.countSeats();
+      app.leaderConditions = [''];
+      await app.$nextTick();
+      app.nearConditions = names.slice(0, 15).map((name, i) => [name, names[i + 1], 0]);
+      let errors = 0;
+      for (let i = 0; i < 20; i++) {
+        app.changeSeats();
+        if (app.error) errors += 1;
+      }
+      return { errors, table: app.nextSeatsTable };
+    });
+    expect(result.errors).toBe(0);
+    for (let i = 0; i < 15; i++) {
+      const p1 = findStudentPosition(result.table, 'S' + i);
+      const p2 = findStudentPosition(result.table, 'S' + (i + 1));
+      expect(maxDistance(p1, p2)).toBeLessThanOrEqual(1);
+    }
+  });
 });
