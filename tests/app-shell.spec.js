@@ -259,12 +259,9 @@ test.describe('アクセシビリティ', () => {
     await expect(page.getByRole('dialog', { name: '席替えメーカーへようこそ！' })).toBeVisible();
   });
 
-  // バグ（仕様の可能性あり）：labelActiveDialogs()はmounted時とlandingのwatcherからしか呼ばれないため、
-  // ようこそ以外のダイアログ（新機能のお知らせ・利用規約・プライバシーポリシー・更新情報・エラー等）の
-  // role="dialog"要素にはaria-labelが付かず、スクリーンリーダーで名前のないダイアログになる。
-  // 再現：初回訪問でスキップ→新機能モーダルの .v-dialog__content--active[role=dialog] に aria-label がない。
-  // 更新情報リンクを押した場合も同様。該当：index.html labelActiveDialogs()（3033行付近）と watch.landing
-  test.fixme('ようこそ以外のダイアログにもアクセシブルネームが付与される', async ({ page }) => {
+  // 以前は labelActiveDialogs() がmounted時とようこそダイアログのwatcherからしか呼ばれず、
+  // ようこそ以外のダイアログの role="dialog" 要素にはaria-labelが付かなかった（名前のないダイアログになっていた）
+  test('ようこそ以外のダイアログにもアクセシブルネームが付与される', async ({ page }) => {
     await loadAt(page, 1440);
     await page.evaluate(() => { localStorage.clear(); });
     await page.reload({ waitUntil: 'networkidle' });
@@ -276,16 +273,43 @@ test.describe('アクセシビリティ', () => {
       await expect(page.getByRole('dialog', { name: link })).toBeVisible();
       await page.keyboard.press('Escape');
     }
+    // 席替え・保存・復元まわりのダイアログ（開く操作はフラグで代用し、付与の仕組みだけを確認する）
+    for (const { flag, name } of [
+      { flag: 'error', name: 'エラー' },
+      { flag: 'emptySeatsError', name: 'エラー' },
+      { flag: 'printEmptyError', name: 'エラー' },
+      { flag: 'isShowStudentsNameDialog', name: '名前を一括入力' },
+      { flag: 'isShowSaveDialog', name: '結果を保存' },
+      { flag: 'isShowOverwriteConfirm', name: '上書き確認' },
+      { flag: 'isShowRestoreDialog', name: '結果を復元' },
+    ]) {
+      // エラー系は同じタイトルのダイアログが3つあり、閉じかけのものも残るため、開いているダイアログに絞って確認する
+      await page.evaluate((flag) => { app[flag] = true; }, flag);
+      await expect(activeDialog(page, name), flag).toHaveAttribute('aria-label', name);
+      await page.evaluate((flag) => { app[flag] = false; }, flag);
+      await expect(page.locator('.v-dialog__content--active')).toHaveCount(0);
+    }
   });
 
-  // a11y上の不備：ダイアログ右上の×（<v-icon @click>）は<button>として描画されるが、
-  // aria-labelもテキストもないため、アクセシブルネームが空のボタンになる。
-  // 再現：更新情報を開き、.v-card__title button.mdi-close の aria-label を見る → null。
-  test.fixme('ダイアログの×ボタンにアクセシブルネームがある', async ({ page }) => {
+  // 以前はダイアログ右上の×（<v-icon @click>）が aria-label もテキストもない <button> として描画され、
+  // アクセシブルネームが空のボタンになっていた
+  test('ダイアログの×ボタンに「閉じる」のアクセシブルネームがあり、押すと閉じる', async ({ page }) => {
     await loadReady(page, 1440);
-    await page.getByText('更新情報', { exact: true }).click();
-    const dialog = activeDialog(page, '更新情報');
-    await expect(dialog.getByRole('button', { name: /閉じる/ })).toBeVisible();
+    for (const link of ['利用規約', 'プライバシーポリシー', '更新情報']) {
+      await page.getByText(link, { exact: true }).click();
+      await activeDialog(page, link).getByRole('button', { name: '閉じる', exact: true }).click();
+      await expect(page.locator('.v-dialog__content--active')).toHaveCount(0);
+    }
+    for (const { flag, title } of [
+      { flag: 'error', title: 'エラー' },
+      { flag: 'emptySeatsError', title: 'エラー' },
+      { flag: 'printEmptyError', title: 'エラー' },
+      { flag: 'isShowStudentsNameDialog', title: '名前を一括入力' },
+    ]) {
+      await page.evaluate((flag) => { app[flag] = true; }, flag);
+      await activeDialog(page, title).getByRole('button', { name: '閉じる', exact: true }).click();
+      await expect.poll(() => page.evaluate((flag) => app[flag], flag), flag).toBe(false);
+    }
   });
 
   test('閉じたサイドバー（レール）のアイコンボタンにaria-labelがあり、ロール付きで操作できる', async ({ page }) => {
