@@ -693,19 +693,29 @@ test.describe('壊れた保存データ', () => {
     expect(JSON.parse((await readStorage(page)).list).map(i => i.name)).toEqual(['壊れた本体', '正常']);
   });
 
-  // バグ: sekigae_saved_list 自体が壊れたJSONだと getSavedList() の JSON.parse が例外を投げ、
-  // 「結果を復元」ダイアログが開かず、「保存」を押しても保存もダイアログを閉じることもできない。
-  // localStorageを手で消さない限り、保存・復元機能が永久に使えなくなる。
-  // 再現: localStorage.setItem('sekigae_saved_list', '[{"id":') → リロード → 「結果を復元」を押す（開かない）
-  //       → 「結果を保存」で名前を入れて保存（閉じない・保存されない）。該当: index.html getSavedList()（2880行付近）
-  test.fixme('一覧（sekigae_saved_list）のJSONが壊れていても、復元ダイアログが開き新規保存できる', async ({ page }) => {
-    await openAppWithStorage(page, { [LIST_KEY]: '[{"id":' });
-    await clickRestoreButton(page);
-    await dialog(page, '結果を復元').getByRole('button', { name: '閉じる' }).click();
-    await prepareResult(page);
-    await saveViaUi(page, '壊れた一覧の後');
-    await expect(dialog(page, '結果を保存')).toHaveCount(0);
-  });
+  // 以前は sekigae_saved_list 自体が壊れていると getSavedList() の JSON.parse が例外を投げ、
+  // 「結果を復元」ダイアログが開かず、「保存」を押しても保存もダイアログを閉じることもできなかった。
+  // localStorageを手で消さない限り、保存・復元機能が使えなくなっていた
+  for (const { label, value } of [
+    { label: '不正なJSON', value: '[{"id":' },
+    { label: '配列でないJSON', value: '{"id":"1700000000000"}' },
+  ]) {
+    test(`一覧（sekigae_saved_list）が${label}でも、復元ダイアログが開き、新規保存で一覧が作り直される`, async ({ page }) => {
+      await openAppWithStorage(page, { [LIST_KEY]: value });
+      await clickRestoreButton(page);
+      await expect(dialog(page, '結果を復元')).toContainText('保存されたデータはありません');
+      await dialog(page, '結果を復元').getByRole('button', { name: '閉じる' }).click();
+      await prepareResult(page);
+      await saveViaUi(page, '壊れた一覧の後');
+      await expect(dialog(page, '結果を保存')).toHaveCount(0);
+      const list = JSON.parse((await readStorage(page)).list);
+      expect(list.map(item => item.name)).toEqual(['壊れた一覧の後']);
+
+      // 作り直した一覧から復元できる
+      await clickRestoreButton(page);
+      await expect(dialog(page, '結果を復元').locator('.v-list-item__title')).toHaveText(['壊れた一覧の後']);
+    });
+  }
 
   test('一覧が "null" でも0件として扱われる', async ({ page }) => {
     await openAppWithStorage(page, { [LIST_KEY]: 'null' });
