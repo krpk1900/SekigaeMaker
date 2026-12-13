@@ -7,6 +7,12 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    strategy:
+      # 1つのシャードが落ちても他のシャードは最後まで実行し、失敗をまとめて把握できるようにする
+      fail-fast: false
+      matrix:
+        # テストを4つのジョブに分けて同時に実行し、CIの待ち時間を短縮する
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v4
 
@@ -21,4 +27,4 @@ jobs:
         run: npx playwright install --with-deps chromium
 
       - name: Run tests
-        run: npx playwright test
+        run: npx playwright test --shard=${{ matrix.shard }}/4
