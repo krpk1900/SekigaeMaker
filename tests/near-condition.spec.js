@@ -140,4 +140,22 @@ test.describe('近づける条件（nearConditions）', () => {
       expect(maxDistance(p1, p2)).toBeLessThanOrEqual(1);
     }
   });
+
+  // 以前は相手（Bさん）が未選択の条件で、相手の名前''を探すと作業用の表の空席が見つかってしまい、
+  // Aさんが「最後に見つかった空席」の近くに縛られていた（デモデータでは常に最後の2列に置かれていた）
+  test('相手が未選択の近づける条件（Aさんだけ選択）では、Aさんの席は縛られない', async ({ page }) => {
+    const rows = await page.evaluate(() => {
+      app.leaderConditions = [''];
+      app.nearConditions = [['別本', '', ''], ['', '', '']];
+      const counts = [0, 0, 0, 0, 0, 0];
+      for (let i = 0; i < 120; i++) {
+        app.changeSeats();
+        app.nextSeatsTable.forEach((row, y) => { if (row.includes('別本')) counts[y] += 1; });
+      }
+      return counts;
+    });
+    // 前4列のどこかに一度は置かれる（旧実装では0回）
+    expect(rows.slice(0, 4).reduce((a, b) => a + b, 0)).toBeGreaterThan(0);
+  });
 });
+
