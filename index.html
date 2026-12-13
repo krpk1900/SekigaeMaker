@@ -1215,7 +1215,7 @@
                         </template>
                         <v-card>
                           <v-card-title class="headline grey lighten-2 font-weight-black" style="display: block;">利用規約
-                            <v-icon style="float: right;" @click="userPolicy = false">mdi-close</v-icon>
+                            <v-icon style="float: right;" aria-label="閉じる" @click="userPolicy = false">mdi-close</v-icon>
                           </v-card-title>
                           <v-card-text style="margin-top: 20px;">
                             本利用規約（以下「本規約」と言います。）には、本サービスの提供条件及びサイト運営者（以下「当方」と言います）とユーザーの皆様との間の権利義務関係が定められています。
@@ -1289,7 +1289,7 @@
                         <v-card>
                           <v-card-title class="headline grey lighten-2 font-weight-black"
                             style="display: block;">プライバシーポリシー
-                            <v-icon style="float: right;" @click="privacyPolicy = false">mdi-close</v-icon>
+                            <v-icon style="float: right;" aria-label="閉じる" @click="privacyPolicy = false">mdi-close</v-icon>
                           </v-card-title>
                           <v-card-text style="margin-top: 20px;">
                             サイト運営者（以下「当方」と言います）は、当方の提供するサービス（以下「当サービス」と言います）における、ユーザーについての個人情報を含む利用者情報の取扱いについて、
@@ -1341,7 +1341,7 @@
                         </template>
                         <v-card>
                           <v-card-title class="headline grey lighten-2 font-weight-black" style="display: inherit;">更新情報
-                            <v-icon style="float: right;" @click="updateInformation = false">mdi-close</v-icon>
+                            <v-icon style="float: right;" aria-label="閉じる" @click="updateInformation = false">mdi-close</v-icon>
                           </v-card-title>
                           <v-card-text style="margin-top: 20px;">
                             2026.07.21　席替え後の座席表を印刷できるようになりました。<br>
@@ -1582,7 +1582,7 @@
         <v-dialog v-model="error" width="500">
           <v-card>
             <v-card-title class="headline grey lighten-2 font-weight-black" style="display: inherit;">エラー
-              <v-icon style="float: right;" @click="error = false">mdi-close</v-icon>
+              <v-icon style="float: right;" aria-label="閉じる" @click="error = false">mdi-close</v-icon>
             </v-card-title>
             <v-card-text style="margin-top: 20px; color: #000000;" class="font-weight-regular">
               条件を満たす席の配置が存在しません。<br>
@@ -1596,7 +1596,7 @@
         <v-dialog v-model="emptySeatsError" width="500">
           <v-card>
             <v-card-title class="headline grey lighten-2 font-weight-black" style="display: inherit;">エラー
-              <v-icon style="float: right;" @click="emptySeatsError = false">mdi-close</v-icon>
+              <v-icon style="float: right;" aria-label="閉じる" @click="emptySeatsError = false">mdi-close</v-icon>
             </v-card-title>
             <v-card-text style="margin-top: 20px; color: #000000;" class="font-weight-regular">
               今の座席に生徒の名前を入力してから席替えボタンを押してください。
@@ -1608,7 +1608,7 @@
         <v-dialog v-model="printEmptyError" width="500">
           <v-card>
             <v-card-title class="headline grey lighten-2 font-weight-black" style="display: inherit;">エラー
-              <v-icon style="float: right;" @click="printEmptyError = false">mdi-close</v-icon>
+              <v-icon style="float: right;" aria-label="閉じる" @click="printEmptyError = false">mdi-close</v-icon>
             </v-card-title>
             <v-card-text style="margin-top: 20px; color: #000000;" class="font-weight-regular">
               席替えを行ってから印刷ボタンを押してください。
@@ -1620,7 +1620,7 @@
         <v-dialog v-model="isShowStudentsNameDialog" width="550">
           <v-card>
             <v-card-title class="headline grey lighten-2 font-weight-black" style="display: block;">名前を一括入力
-              <v-icon style="float: right;" @click="isShowStudentsNameDialog = false">mdi-close</v-icon>
+              <v-icon style="float: right;" aria-label="閉じる" @click="isShowStudentsNameDialog = false">mdi-close</v-icon>
             </v-card-title>
             <v-card-text style="margin-top: 20px;">
               <div style="color: #555555; font-size: 14px; margin-bottom: 10px;">
@@ -3103,12 +3103,16 @@
       mounted() {
         this.setSortableJS(); // sortableJSをフォームにセット
         this.labelActiveDialogs(); // 初期表示されるようこそダイアログにアクセシブルネームを付与
+        // ダイアログは開いたときに初めて描画されるため、各ダイアログが開くたびにアクセシブルネームを付与する
+        ['landing', 'showNewFeatureModal', 'userPolicy', 'privacyPolicy', 'updateInformation', 'error', 'emptySeatsError',
+          'printEmptyError', 'isShowStudentsNameDialog', 'isShowSaveDialog', 'isShowOverwriteConfirm', 'isShowRestoreDialog'].forEach(dialogFlag => {
+          this.$watch(dialogFlag, val => {
+            if (val) this.labelActiveDialogs();
+          });
+        });
         // this.startTutorial();
       },
       watch: {
-        landing: function (val) { // ようこそダイアログが開いたらアクセシブルネームを付与
-          if (val) this.labelActiveDialogs();
-        },
         seatsTable: {
           handler: function () {
             this.studentsName = Array.prototype.concat.apply([], this.seatsTable); //seatsTableを展開
