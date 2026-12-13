@@ -325,4 +325,39 @@ test.describe('印刷', () => {
     expect(result.printCalled).toBe(false);
     expect(result.printEmptyError).toBe(true);
   });
+
+  // 名前は3行まで改行できるため、印刷の座席は最初から3行分の高さを確保して大きさを揃える。
+  // 縦の座席数が多く高さが足りないときは、3行が収まるよう文字を縮める
+  for (const rows of [6, 12]) {
+    test(`縦${rows}行でも、どの座席も同じ高さで、改行を含む名前（1〜3行）が座席に収まる`, async ({ page }) => {
+      await page.evaluate((rows) => { app.seatsSizeY = rows; }, rows);
+      await page.waitForTimeout(300); // watcherでテーブルが作り直されるのを待つ
+      const names = ['山田', '長谷川\n太', '小鳥遊\nみなみ\n子', '佐藤\n花子', '', ''];
+      await page.evaluate((names) => {
+        app.nextSeatsTable.splice(0, 1, names);
+        app.nextSeatsTable.splice(app.seatsSizeY - 1, 1, names.slice().reverse());
+      }, names);
+      await page.emulateMedia({ media: 'print' });
+      const r = await page.evaluate(() => {
+        const page1 = document.querySelectorAll('#print-area .print-page')[0];
+        const seats = Array.from(page1.querySelectorAll('.print-seat'));
+        const heights = new Set(seats.map(seat => Math.round(seat.getBoundingClientRect().height * 10) / 10));
+        const named = seats.filter(seat => seat.querySelector('.print-name').textContent !== '');
+        return {
+          heights: Array.from(heights),
+          fontSize: parseFloat(getComputedStyle(seats[0]).fontSize),
+          overflow: named.filter(seat => {
+            const name = seat.querySelector('.print-name').getBoundingClientRect();
+            const box = seat.getBoundingClientRect();
+            return name.top < box.top || name.bottom > box.bottom || name.left < box.left || name.right > box.right;
+          }).map(seat => seat.textContent.trim()),
+          lines: named.map(seat => seat.querySelector('.print-name').innerText.split('\n').length).sort(),
+        };
+      });
+      expect(r.heights, '全座席が同じ高さ').toHaveLength(1);
+      expect(r.overflow, '座席からはみ出した名前').toEqual([]);
+      expect(r.lines).toEqual([1, 1, 2, 2, 2, 2, 3, 3]);
+      if (rows <= 7) expect(r.fontSize, '7行以下は従来どおり12pt').toBeCloseTo(16, 0); // 12pt = 16px
+    });
+  }
 });

@@ -60,7 +60,7 @@ test.describe('同名の生徒（uniqueKey）', () => {
     // 描画された入力テーブル2行目の各座席の色クラスを取得
     const classes = await page.evaluate(() => {
       const rows = document.querySelectorAll('.seats-scroll-container li');
-      const inputs = rows[1].querySelectorAll('input.seat');
+      const inputs = rows[1].querySelectorAll('textarea.seat');
       return [inputs[0].className, inputs[1].className];
     });
 

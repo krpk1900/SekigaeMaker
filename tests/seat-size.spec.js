@@ -86,7 +86,7 @@ async function chooseSeatsSize(page, x, y) {
 // 入力テーブルのDOM上の各行の座席数
 async function inputTableShape(page) {
   return page.evaluate(() => Array.from(document.querySelectorAll('.seats-scroll-container ul li'))
-    .map(li => li.querySelectorAll('input.seat').length));
+    .map(li => li.querySelectorAll('textarea.seat').length));
 }
 
 // 結果テーブルのDOM上の各行の座席数（idのnextSeatsRow-行-列から集計）
@@ -250,7 +250,7 @@ test.describe('座席数の変更（サイドバーのセレクト）', () => {
     await chooseSeatsSize(page, 7, undefined);
     expect(await page.evaluate(() => app.nextSeatsTable.flat().filter(Boolean))).toEqual([]);
     expect(await resultTableShape(page)).toEqual(Array(6).fill(7));
-    const values = await page.locator('#next-seats-card input.seat').evaluateAll(els => els.map(el => el.value));
+    const values = await page.locator('#next-seats-card textarea.seat').evaluateAll(els => els.map(el => el.value));
     expect(values).toHaveLength(42);
     expect(values.every(v => v === '')).toBe(true);
     // 入力テーブルの名前は残っている

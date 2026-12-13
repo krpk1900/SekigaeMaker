@@ -326,7 +326,7 @@ test.describe('アクセシビリティ', () => {
 
   test('入力テーブルの各座席に「r行c列 生徒名」のaria-labelがあり、座席数変更に追従する', async ({ page }) => {
     await loadReady(page, 1280);
-    const labelsOf = () => page.locator('input.seat:not(.sortable-item)').evaluateAll(
+    const labelsOf = () => page.locator('textarea.seat:not(.sortable-item)').evaluateAll(
       (els) => els.map((e) => e.getAttribute('aria-label')));
     const expected = (x, y) => {
       const list = [];
@@ -347,7 +347,7 @@ test.describe('アクセシビリティ', () => {
     const expected = [];
     for (let r = 1; r <= 6; r++) for (let c = 1; c <= 6; c++) expected.push(`席替え後 ${r}行${c}列`);
     // transition-groupの入れ替えアニメーション中は旧要素がDOMに残る（ラベルが一時的に重複する）ので、収束を待つ
-    await expect.poll(() => page.locator('#next-seats-card input.seat').evaluateAll(
+    await expect.poll(() => page.locator('#next-seats-card textarea.seat').evaluateAll(
       (els) => els.map((e) => e.getAttribute('aria-label')))).toEqual(expected);
   });
 

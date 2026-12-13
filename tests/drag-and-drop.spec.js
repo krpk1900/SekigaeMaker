@@ -73,7 +73,7 @@ async function readDomTable(page) {
     for (let row = 0; row < app.seatsSizeY; row++) {
       const cols = [];
       for (let col = 0; col < app.seatsSizeX; col++) {
-        cols.push(document.querySelector(`#nextSeatsRow-${row}-${col} input`).value);
+        cols.push(document.querySelector(`#nextSeatsRow-${row}-${col} textarea`).value);
       }
       table.push(cols);
     }
@@ -107,8 +107,8 @@ async function waitForSwapSettled(page) {
 // （席替え後テーブルは初期表示では画面外にあり、離れた席同士は片方だけ見えている状態になりやすい）
 async function scrollBothIntoView(page, [r1, c1], [r2, c2]) {
   const boxes = await page.evaluate(({ r1, c1, r2, c2 }) => {
-    const a = document.querySelector(`#nextSeatsRow-${r1}-${c1} input`);
-    const b = document.querySelector(`#nextSeatsRow-${r2}-${c2} input`);
+    const a = document.querySelector(`#nextSeatsRow-${r1}-${c1} textarea`);
+    const b = document.querySelector(`#nextSeatsRow-${r2}-${c2} textarea`);
     const ra = a.getBoundingClientRect();
     const rb = b.getBoundingClientRect();
     const midY = (Math.min(ra.top, rb.top) + Math.max(ra.bottom, rb.bottom)) / 2;
@@ -151,7 +151,7 @@ async function hookBeforeChangeSeats(page) {
       for (let row = 0; row < app.seatsSizeY; row++) {
         const cols = [];
         for (let col = 0; col < app.seatsSizeX; col++) {
-          const input = document.querySelector(`#nextSeatsRow-${row}-${col} input`);
+          const input = document.querySelector(`#nextSeatsRow-${row}-${col} textarea`);
           cols.push(input ? input.value : null);
         }
         dom.push(cols);
@@ -199,6 +199,34 @@ test.describe('席替え後テーブルの実ドラッグ（PC幅）', () => {
     });
   }
 
+  // 座席はEnterで改行できるtextarea。改行を含む名前の座席も、名前の部分を押してドラッグできる
+  // （textareaで押すとChromeでは文字選択が始まるため、席替え後の座席はマウス操作をラッパーdivに任せている）
+  test('改行を含む名前の座席も、ドラッグで入れ替えられ、席替え時にデータへ反映される', async ({ page }) => {
+    await setupShuffled(page, () => {
+      app.seatsTable[0].splice(0, 1, '長谷川\n太');
+      app.seatsTable[0].splice(1, 1, '小鳥遊\nみなみ\n子');
+      app.countSeats();
+    });
+    const before = await readDataTable(page);
+    const pos = name => {
+      for (let r = 0; r < before.length; r++) for (let c = 0; c < before[r].length; c++) if (before[r][c] === name) return [r, c];
+      return null;
+    };
+    const from = pos('長谷川\n太');
+    const to = pos('小鳥遊\nみなみ\n子');
+    expect(from).not.toBeNull();
+    expect(to).not.toBeNull();
+
+    await dragSeat(page, from, to);
+    const expected = swapIn(before, from, to);
+    expect(await readDomTable(page)).toEqual(expected);
+
+    await hookBeforeChangeSeats(page);
+    await clickShuffle(page);
+    const snapshot = await page.evaluate(() => window.__beforeChangeSeats);
+    expect(snapshot.data).toEqual(expected);
+  });
+
   test('名前入りの席と空席をドラッグで入れ替えられ、データにも反映される', async ({ page }) => {
     // 最後の行を空席にする（6×6のうち30人）
     await setupShuffled(page, () => {
@@ -234,7 +262,7 @@ test.describe('席替え後テーブルの実ドラッグ（PC幅）', () => {
       const bad = [];
       for (let row = 0; row < app.seatsSizeY; row++) {
         for (let col = 0; col < app.seatsSizeX; col++) {
-          const input = document.querySelector(`#nextSeatsRow-${row}-${col} input`);
+          const input = document.querySelector(`#nextSeatsRow-${row}-${col} textarea`);
           if (input.value === '' && !input.classList.contains('off-seats')) bad.push([row, col]);
         }
       }
@@ -364,7 +392,7 @@ test.describe('席替え後テーブルの実ドラッグ（PC幅）', () => {
     await dragSeat(page, leaderPos, otherPos);
     const starAt = async ([r, c]) => page.evaluate(({ r, c }) => {
       const span = document.getElementById(`nextSeatsRow-${r}-${c}`);
-      return { name: span.querySelector('input').value, star: span.querySelectorAll('.mdi-star').length };
+      return { name: span.querySelector('textarea').value, star: span.querySelectorAll('.mdi-star').length };
     }, { r, c });
     expect(await starAt(otherPos)).toEqual({ name: leaderName, star: 1 });
     expect((await starAt(leaderPos)).star).toBe(0);
@@ -376,7 +404,7 @@ test.describe('席替え後テーブルの実ドラッグ（PC幅）', () => {
       for (let row = 0; row < app.seatsSizeY; row++) {
         for (let col = 0; col < app.seatsSizeX; col++) {
           const span = document.getElementById(`nextSeatsRow-${row}-${col}`);
-          const name = span.querySelector('input').value;
+          const name = span.querySelector('textarea').value;
           const stars = span.querySelectorAll('.mdi-star').length;
           if (stars !== (app.leaderConditions.includes(name) && name !== '' ? 1 : 0)) bad.push([row, col, name, stars]);
         }
@@ -406,7 +434,7 @@ test.describe('席替え後テーブルの実ドラッグ（PC幅）', () => {
       const bad = [];
       for (let row = 0; row < app.seatsSizeY; row++) {
         for (let col = 0; col < app.seatsSizeX; col++) {
-          const input = document.querySelector(`#nextSeatsRow-${row}-${col} input`);
+          const input = document.querySelector(`#nextSeatsRow-${row}-${col} textarea`);
           const expected = genderOf[input.value] === 'male' ? 'male-seats' : 'female-seats';
           if (!input.classList.contains(expected)) bad.push([row, col, input.value, input.className]);
         }
@@ -451,7 +479,7 @@ test.describe('席替え後テーブルの実ドラッグ（PC幅）', () => {
       const bad = [];
       for (let row = 0; row < app.seatsSizeY; row++) {
         for (let col = 0; col < app.seatsSizeX; col++) {
-          const input = document.querySelector(`#nextSeatsRow-${row}-${col} input`);
+          const input = document.querySelector(`#nextSeatsRow-${row}-${col} textarea`);
           if (!input.classList.contains(`${genderOf[input.value]}-seats`)) bad.push([row, col, input.value, input.className]);
         }
       }

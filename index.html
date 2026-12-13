@@ -227,6 +227,35 @@
         font-size: 13px !important;
       }
 
+      /* 縮小した座席（内側の高さ 46px - 枠線2px×2 = 42px）でも上下中央に置く */
+      .grid-layout textarea.seat {
+        line-height: 42px;
+      }
+
+      .grid-layout textarea.seat.seat-lines-2 {
+        line-height: 16px;
+        padding-top: 5px; /* (42 - 16×2) / 2 */
+      }
+
+      .grid-layout textarea.seat.seat-lines-3 {
+        line-height: 13px;
+        padding-top: 1px; /* (42 - 13×3) / 2 を切り捨て */
+        font-size: 11px !important;
+      }
+
+      .grid-layout .seat.seat-chars-4 {
+        font-size: 10px !important;
+      }
+
+      .grid-layout .seat.seat-chars-5 {
+        font-size: 8px !important;
+      }
+
+      .grid-layout .seat.seat-chars-6,
+      .grid-layout .seat.seat-chars-7 {
+        font-size: 7px !important;
+      }
+
       .grid-layout .square {
         height: 46px;
         width: 46px;
@@ -237,6 +266,32 @@
         font-size: 14px !important;
         top: 2px !important;
         left: 2px !important;
+      }
+
+      .grid-layout .square textarea.seat-lines-2+.v-icon {
+        font-size: 9px !important;
+        top: 1px !important;
+        left: 1px !important;
+      }
+
+      .grid-layout .square textarea.seat-lines-3+.v-icon {
+        font-size: 7px !important;
+        top: 0 !important;
+        left: 0 !important;
+      }
+
+      /* 縮小した座席では2行以上の名前が座席の幅いっぱいになり、角に星を置く余白がない。
+         班長の座席だけ文字を少し小さくして下に寄せ、上に星の余白を作る */
+      .grid-layout textarea.seat.seat-leader.seat-lines-2 {
+        font-size: 11px !important;
+        line-height: 14px;
+        padding-top: 9px; /* 星（9px）の下から：9 + 14×2 = 37 ≦ 42 */
+      }
+
+      .grid-layout textarea.seat.seat-leader.seat-lines-3 {
+        font-size: 10px !important;
+        line-height: 11px;
+        padding-top: 8px; /* 星（7px）の下から：8 + 11×3 = 41 ≦ 42 */
       }
 
       /* 班同士の間隔も座席の縮小に合わせて詰める */
@@ -617,6 +672,44 @@
       border-radius: 7px;
     }
 
+    /* 座席はEnterで改行できるようtextareaにしている。textareaには上下中央揃えがないため、
+       行数ごとに行の高さと上余白を決めて、内側の高さ（80px - 枠線3px×2 = 74px）の中央に置く。
+       自動では折り返さず（wrap="off"）、長い行は文字を小さくして収める */
+    textarea.seat {
+      font-family: inherit;
+      padding: 0;
+      overflow: hidden;
+      line-height: 74px; /* 1行：行の高さ＝内側の高さで中央 */
+    }
+
+    textarea.seat.seat-lines-2 {
+      line-height: 26px;
+      padding-top: 11px; /* (74 - 26×2) / 2 */
+    }
+
+    textarea.seat.seat-lines-3 {
+      line-height: 22px;
+      padding-top: 4px; /* (74 - 22×3) / 2 */
+      font-size: 18px !important;
+    }
+
+    /* 1行の文字数が4文字以上は座席の幅に収まらないため、文字を小さくする（インラインstyleに勝つため!important） */
+    .seat.seat-chars-4 {
+      font-size: 17px !important;
+    }
+
+    .seat.seat-chars-5 {
+      font-size: 14px !important;
+    }
+
+    .seat.seat-chars-6 {
+      font-size: 12px !important;
+    }
+
+    .seat.seat-chars-7 {
+      font-size: 10px !important;
+    }
+
     .seats-scroll-container {
       overflow-x: auto;
       white-space: nowrap;
@@ -716,9 +809,30 @@
     }
 
     /* swapClassはドラッグ単位のラッパーdivに付くため、
-       前面の不透明なinput(座席)にもハイライト色を反映させる */
-    .highlighted input {
+       前面の不透明なtextarea(座席)にもハイライト色を反映させる */
+    .highlighted textarea {
       background-color: #EEEEEE;
+    }
+
+    /* 2行以上の名前は1行目が座席の上寄りに来て、左上の班長の星と重なるため、星を小さくして角に寄せる
+       （星のv-iconのインラインstyleに勝つため!important） */
+    textarea.seat-lines-2+.v-icon {
+      font-size: 14px !important;
+      top: 1px !important;
+      left: 1px !important;
+    }
+
+    /* 3行は1行目がさらに上・左に寄るため、星をもっと小さくして角に置く */
+    textarea.seat-lines-3+.v-icon {
+      font-size: 10px !important;
+      top: 0 !important;
+      left: 0 !important;
+    }
+
+    /* 席替え後の座席（読み取り専用のtextarea）はマウス操作をドラッグ単位のラッパーdivに任せる。
+       textareaで押すとChromeでは文字選択が始まり、SortableJSのドラッグが始まらないため */
+    .sortable-item textarea.seat {
+      pointer-events: none;
     }
 
     .sortable-item:hover {
@@ -900,13 +1014,25 @@
            高さは1行あたりの上下margin（1.6mm）を差し引き、タイトル・黒板・班間ギャップ
            （最悪ケース：12行・班縦2で20mm）を見込んだ145mmを予算にする */
         width: min(30mm, calc(240mm / var(--print-cols, 6)));
-        height: min(14mm, calc(145mm / var(--print-rows, 6) - 1.6mm));
+        /* 名前は3行まで改行できるため、どの座席も最初から3行分の高さを確保して大きさを揃える
+           （12pt×行の高さ1.2×3行 ≒ 15.3mm＋枠線）。行数が多く高さが足りないときは、
+           3行が収まるよう文字を高さに合わせて縮める */
+        --print-seat-height: min(17mm, calc(145mm / var(--print-rows, 6) - 1.6mm));
+        height: var(--print-seat-height);
         margin: 0.8mm;
         border: 0.5mm solid #333333;
         border-radius: 1.5mm;
-        font-size: 12pt;
+        font-size: min(12pt, calc((var(--print-seat-height) - 1mm) / 3.8));
         font-weight: 600;
         overflow: hidden;
+      }
+
+      /* 名前に入れた改行をそのまま表示し、複数行も中央に揃える。
+         テンプレートの改行・インデントまで表示されないよう、名前だけを囲んだ要素に指定する */
+      .print-name {
+        white-space: pre-line;
+        text-align: center;
+        line-height: 1.2;
       }
 
       /* 班の区切り（画面のmargin-right・margin-bottomに対応） */
@@ -1514,28 +1640,31 @@
               <li v-for="( seats, indexRow ) in seatsTable" style="margin-left: -4px;">
                 <span v-for="( seat, indexCol ) in seats" class="minus-margin-right">
                   <!-- 1つ目のフォームにプレイスホルダーを設定 -->
-                  <input type="text" v-if="indexRow==0 && indexCol==0"
-                    :class="['seat', getColorBySeat(indexCol, indexRow)]"
+                  <textarea rows="1" wrap="off" v-if="indexRow==0 && indexCol==0"
+                    :class="['seat', getColorBySeat(indexCol, indexRow), seatTextClass(seatsTable[indexRow][indexCol])]"
                     :aria-label="(indexRow+1) + '行' + (indexCol+1) + '列 生徒名'"
                     @input="writeStudentName( indexCol, indexRow, $event.target.value ); countSeats();"
                     :key="indexRow + '-' + indexCol"
-                    style="text-align: center;  resize: none; word-break: keep-all; vertical-align: top; font-size: 22px; font-weight: 600;"
-                    :value="seatsTable[indexRow][indexCol]" @click="toggleGender(indexCol,indexRow)" placeholder="安藤">
+                    style="text-align: center; resize: none; vertical-align: top; font-size: 22px; font-weight: 600;"
+                    :value="seatsTable[indexRow][indexCol]" @click="toggleGender(indexCol,indexRow)"
+                    @keydown.enter="limitSeatLines($event)" @change="normalizeStudentName(indexCol, indexRow, $event.target.value)" placeholder="安藤"></textarea>
                   <!-- 2つ目のフォームにプレイスホルダーを設定 -->
-                  <input type="text" v-else-if="indexRow==0 && indexCol==1"
-                    :class="['seat', getColorBySeat(indexCol, indexRow)]"
+                  <textarea rows="1" wrap="off" v-else-if="indexRow==0 && indexCol==1"
+                    :class="['seat', getColorBySeat(indexCol, indexRow), seatTextClass(seatsTable[indexRow][indexCol])]"
                     :aria-label="(indexRow+1) + '行' + (indexCol+1) + '列 生徒名'"
                     @input="writeStudentName( indexCol, indexRow, $event.target.value ); countSeats();"
                     :key="indexRow + '-' + indexCol"
-                    style="text-align: center;  resize: none; word-break: keep-all; vertical-align: top; font-size: 22px; font-weight: 600;"
-                    :value="seatsTable[indexRow][indexCol]" @click="toggleGender(indexCol,indexRow)" placeholder="石原">
+                    style="text-align: center; resize: none; vertical-align: top; font-size: 22px; font-weight: 600;"
+                    :value="seatsTable[indexRow][indexCol]" @click="toggleGender(indexCol,indexRow)"
+                    @keydown.enter="limitSeatLines($event)" @change="normalizeStudentName(indexCol, indexRow, $event.target.value)" placeholder="石原"></textarea>
                   <!-- 3つ目以降のフォーム -->
-                  <input type="text" v-else :class="['seat', getColorBySeat(indexCol, indexRow)]"
+                  <textarea rows="1" wrap="off" v-else :class="['seat', getColorBySeat(indexCol, indexRow), seatTextClass(seatsTable[indexRow][indexCol])]"
                     :aria-label="(indexRow+1) + '行' + (indexCol+1) + '列 生徒名'"
                     @input="writeStudentName( indexCol, indexRow, $event.target.value ); countSeats();"
                     :key="indexRow + '-' + indexCol"
-                    style="text-align: center;  resize: none; word-break: keep-all; vertical-align: top; font-size: 22px; font-weight: 600;"
-                    :value="seatsTable[indexRow][indexCol]" @click="toggleGender(indexCol,indexRow)">
+                    style="text-align: center; resize: none; vertical-align: top; font-size: 22px; font-weight: 600;"
+                    :value="seatsTable[indexRow][indexCol]" @click="toggleGender(indexCol,indexRow)"
+                    @keydown.enter="limitSeatLines($event)" @change="normalizeStudentName(indexCol, indexRow, $event.target.value)"></textarea>
                   <span :class="{'margin-right': (indexCol+1)%groupSizeX==0 && (indexCol+1)!=seatsSizeX}"></span>
                 </span>
                 <div :class="{'margin-bottom': (indexRow+1)%groupSizeY==0}"></div>
@@ -1581,14 +1710,14 @@
                     <span :id="'nextSeatsRow-' + nextIndexRow + '-' + nextIndexCol"
                       class="transition-item square minus-margin-bottom"
                       :key="uniqueKey(nextSeat, nextIndexRow, nextIndexCol)">
-                      <!-- input と班長の星を1つのドラッグ単位にまとめる。
-                           こうしないとSortableJSのswapでinputだけが入れ替わり、星が取り残されてしまう -->
+                      <!-- 座席（textarea）と班長の星を1つのドラッグ単位にまとめる。
+                           こうしないとSortableJSのswapで座席だけが入れ替わり、星が取り残されてしまう -->
                       <div class="sortable-item square" style="position: relative;">
-                        <input type="text" class="sortable-item" readonly
-                          :class="['seat', getColorByNextSeat(nextSeatsTable[nextIndexRow][nextIndexCol], nextIndexCol, nextIndexRow)]"
+                        <textarea rows="1" wrap="off" class="sortable-item" readonly
+                          :class="['seat', getColorByNextSeat(nextSeatsTable[nextIndexRow][nextIndexCol], nextIndexCol, nextIndexRow), seatTextClass(nextSeatsTable[nextIndexRow][nextIndexCol]), {'seat-leader': isLeader(nextSeatsTable[nextIndexRow][nextIndexCol])}]"
                           :aria-label="'席替え後 ' + (nextIndexRow+1) + '行' + (nextIndexCol+1) + '列'"
-                          style="text-align: center;  resize: none; word-break: keep-all; vertical-align: top; font-size: 22px; font-weight: 600;"
-                          :value="nextSeatsTable[nextIndexRow][nextIndexCol]">
+                          style="text-align: center; resize: none; vertical-align: top; font-size: 22px; font-weight: 600;"
+                          :value="nextSeatsTable[nextIndexRow][nextIndexCol]"></textarea>
                         <v-icon v-if="isLeader(nextSeatsTable[nextIndexRow][nextIndexCol])" color="#F9A825"
                           style="position: absolute; top: 4px; left: 4px; font-size: 24px; pointer-events: none;">mdi-star</v-icon>
                       </div>
@@ -1817,7 +1946,7 @@
                        {'print-group-gap-right': (printIndexCol+1)%groupSizeX==0 && (printIndexCol+1)!=seatsSizeX}]"
               :key="'printSeat' + printIndexRow + '-' + printIndexCol">
               <span v-if="isLeader(printSeat)" class="print-leader-star">★</span>
-              {{ printSeat }}
+              <span class="print-name">{{ printSeat }}</span>
             </span>
           </div>
           <div v-if="(printIndexRow+1)%groupSizeY==0 && (printIndexRow+1)!=seatsSizeY" class="print-group-gap-bottom"
@@ -1835,7 +1964,7 @@
                        {'print-group-gap-right': printCell.gapRight}]"
               :key="'printSeatT' + printCell.row + '-' + printCell.col">
               <span v-if="isLeader(printCell.name)" class="print-leader-star">★</span>
-              {{ printCell.name }}
+              <span class="print-name">{{ printCell.name }}</span>
             </span>
           </div>
           <div v-if="printRow2.gapBelow" class="print-group-gap-bottom" :key="'printGapT' + printIndexRow2"></div>
@@ -2239,6 +2368,13 @@
             return 'off-seats'
           }
         },
+        seatTextClass(name) { // 座席の名前を上下左右の中央に収めるためのクラス（行数・1行の最大文字数）を返す
+          const lines = (name || '').split('\n');
+          const maxChars = Math.max(...lines.map(line => Array.from(line).length));
+          const classes = ['seat-lines-' + Math.min(lines.length, 3)];
+          if (maxChars >= 4) classes.push('seat-chars-' + Math.min(maxChars, 7));
+          return classes;
+        },
         isLeader(name) { // その生徒が班長かどうか。画面と印刷の両方の星表示で使う
           return name !== '' && this.leaderConditions.includes(name);
         },
@@ -2248,6 +2384,18 @@
           } else if (this.genderTable[row][col] === 'female') {
             this.genderTable[row].splice(col, 1, 'male')
           }
+        },
+        limitSeatLines(event) { // 座席の名前の改行を3行までにする（4行目以降は座席に表示しきれないため）
+          if (event.isComposing) return; // 日本語入力の変換を確定するEnterは妨げない
+          if (event.target.value.split('\n').length >= 3) event.preventDefault();
+        },
+        normalizeStudentName(indexCol, indexRow, name) { // 座席から離れたときに、名前の前後の改行を除き3行までにする。
+          // 入力中に除くとEnterで改行した直後に消えてしまうため、changeイベント（座席から離れたとき）で行う。
+          // 前後に改行が残ると「山田」と「山田⏎」が別の生徒として扱われてしまう。貼り付けで4行以上になった場合も3行に揃える
+          const normalized = name.replace(/^\n+|\n+$/g, '').split('\n').slice(0, 3).join('\n');
+          if (normalized === name) return;
+          this.writeStudentName(indexCol, indexRow, normalized);
+          this.countSeats();
         },
         writeStudentName(indexCol, indexRow, name) { // 引数で受け取った座席の有効・無効を切り替える
           this.seatsTable[indexRow].splice(indexCol, 1, name)
