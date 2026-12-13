@@ -2942,6 +2942,19 @@
             id = String(Date.now());
           }
 
+          // ドラッグでの手動調整はDOMだけが入れ替わりnextSeatsTableには未反映のため、
+          // 印刷と同じく同期処理（データ反映＋再描画）を通してから保存する。これをしないとドラッグ前の並びが保存される
+          if (isReverseSeats) {
+            this.beforeChangeSeats();
+            // 再描画（isRenderNextSeatsTableのオフ→オン）で座席のDOMが作り直されるため、描画の完了を待って
+            // 印刷（printSeats）と同様にSortableJSを再セットする。これをしないと保存後にドラッグできなくなる
+            this.$nextTick(function () {
+              this.$nextTick(function () {
+                setTimeout(this.setSortableJS, 100);
+              });
+            });
+          }
+
           // 結果テーブルの各席の性別を表示と同じロジックで組み立てる。
           // 固定/前後列/近づける/離す等で配置された生徒の性別も漏れなく保存できる
           const savedGenderTable = this.nextSeatsTable.map((seatsRow, row) =>

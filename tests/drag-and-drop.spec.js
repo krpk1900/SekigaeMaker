@@ -472,18 +472,17 @@ test.describe('席替え後テーブルの実ドラッグ（PC幅）', () => {
     expect(await colorsMatch()).toEqual([]); // 現状はここで2席の色が入れ替わって失敗する
   });
 
-  // 既知のバグ：saveWithName() は nextSeatsTable をそのまま保存し、ドラッグの未反映キューを同期しない。
-  // そのため、ドラッグで手動調整した直後に保存すると「ドラッグ前の並び」が保存される
-  // （印刷や席替えボタンは beforeChangeSeats() で同期してから処理する）。
-  // 再現: 席替え → 席替え後テーブルで2席をドラッグで入れ替え → 「結果を保存」→ 復元すると入れ替え前の並びに戻る。
-  // 該当: index.html saveWithName()（data.seatsTable: this.nextSeatsTable）
-  test.fixme('ドラッグ後に保存すると、見た目どおりの並びで保存される', async ({ page }) => {
+  // 以前は saveWithName() が nextSeatsTable をそのまま保存し、ドラッグの未反映キューを同期していなかったため、
+  // ドラッグで手動調整した直後に保存すると「ドラッグ前の並び」が保存されていた。
+  // 印刷と同じく同期してから保存し、同期の再描画で作り直された座席にSortableJSを再セットする
+  test('ドラッグ後に保存すると、見た目どおりの並びで保存され、保存後も続けてドラッグできる', async ({ page }) => {
     await setupShuffled(page);
     const before = await readDataTable(page);
     await dragSeat(page, [0, 0], [2, 3]);
     const expected = swapIn(before, [0, 0], [2, 3]);
     expect(await readDomTable(page)).toEqual(expected);
 
+    await markSortables(page);
     await page.evaluate(() => {
       app.saveName = 'ドラッグ後';
       app.saveWithName(true);
@@ -493,6 +492,13 @@ test.describe('席替え後テーブルの実ドラッグ（PC幅）', () => {
       return JSON.parse(localStorage.getItem('sekigae_data_' + id)).seatsTable;
     });
     expect(saved).toEqual(expected);
+
+    // 同期の再描画後に全席へSortableJSが再セットされ、画面とデータが一致し、続けてドラッグできる
+    await waitForFreshSortables(page);
+    expect(await readDataTable(page)).toEqual(expected);
+    expect(await readDomTable(page)).toEqual(expected);
+    await dragSeat(page, [1, 1], [1, 2]);
+    expect(await readDomTable(page)).toEqual(swapIn(expected, [1, 1], [1, 2]));
   });
 });
 
