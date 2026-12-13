@@ -2238,6 +2238,7 @@
             this.emptySeatsError = true;
             return;
           }
+          if (window.DopamineSekigae) window.DopamineSekigae.fire(); // ネタ用: 派手な演出（リリースしない）
           this.beforeChangeSeats();
           this.delayChangeSeats();
           this.drawer = false
@@ -2506,6 +2507,7 @@
           }
           this.$nextTick(function () { // DOMの更新を待ってからsortableJSをフォームにセット
             setTimeout(this.setSortableJS, 100); // setTimeout()で処理しないとセットされない
+            if (window.DopamineSekigae) window.DopamineSekigae.seatsRendered(); // ネタ用: 結果が描画された瞬間に座席を飛ばし始める（リリースしない）
           });
           if (loopNum > 500) {
             //window.alert('条件を満たす席替えを実現できませんでした。\n何回か試してもエラーが出るようでしたら、条件を変更してください。');
@@ -3564,6 +3566,729 @@
         }
       }
     });
+  </script>
+
+  <!-- ===== ネタ用: 席替えボタンのドーパミン演出（リリースしない）。このブロックごと消せば元に戻る ===== -->
+  <!-- 軽量化の方針: CSSアニメはtransformとopacityだけ（GPU合成のみで再描画しない）。
+       filter・mix-blend-mode・box-shadow・背景位置のアニメは毎フレーム全面再描画になるので使わない。
+       Canvasは粒子数に上限を設け、shadowBlurをやめて事前描画したスプライトを貼る -->
+  <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Unbounded:wght@700;900&display=swap" rel="stylesheet">
+  <style>
+    :root { --dopa-lime: #d4ff3a; --dopa-pink: #ff3d81; --dopa-cyan: #2ee6ff; --dopa-violet: #7b5cff; --dopa-ink: #0b0b14; }
+    .dopa-layer { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 99999; }
+    .dopa-fx { position: fixed; pointer-events: none; will-change: transform, opacity; }
+    /* 一瞬画面を暗くしてネオン色を映えさせる */
+    /* 結果の座席表が透けて見えるよう、暗転は中央だけ濃くして周りは薄くする */
+    .dopa-scrim { inset: 0; z-index: 99995; background: radial-gradient(ellipse at center, #1a1030b0 0%, #0b0b1470 75%);
+      animation: dopa-scrim 0.9s ease-out forwards; }
+    .dopa-scrim.dopa-fever { background: radial-gradient(ellipse at center, #5a1a6ec0 0%, #1a0b2e80 75%); }
+    @keyframes dopa-scrim { 0% { opacity: 0; } 8%, 55% { opacity: 1; } 100% { opacity: 0; } }
+    .dopa-flash { inset: 0; z-index: 100002; background: #fff; animation: dopa-flash 0.35s ease-out forwards; }
+    @keyframes dopa-flash { from { opacity: 0.9; } to { opacity: 0; } }
+    .dopa-glow { left: 50%; top: 45%; width: 90vmin; height: 90vmin; margin: -45vmin 0 0 -45vmin; z-index: 99996; border-radius: 50%;
+      background: radial-gradient(circle, #7b5cffaa 0%, #ff3d8155 35%, transparent 68%);
+      animation: dopa-glow 0.9s ease-out forwards; }
+    @keyframes dopa-glow { 0% { transform: scale(0.2); opacity: 0; } 15% { opacity: 1; } 100% { transform: scale(1.6); opacity: 0; } }
+    .dopa-speedlines { left: 50%; top: 45%; width: 160vmax; height: 160vmax; margin: -80vmax 0 0 -80vmax; z-index: 99997;
+      background: repeating-conic-gradient(transparent 0deg 5deg, #ffffff30 5deg 5.4deg, transparent 5.4deg 11deg, #d4ff3a40 11deg 11.3deg);
+      -webkit-mask: radial-gradient(circle, transparent 14%, #000 40%); mask: radial-gradient(circle, transparent 14%, #000 40%);
+      animation: dopa-spin 0.9s cubic-bezier(.2,.8,.3,1) forwards; }
+    @keyframes dopa-spin { 0% { transform: rotate(-10deg) scale(0.5); opacity: 0; } 12%, 65% { opacity: 1; }
+      100% { transform: rotate(20deg) scale(1.15); opacity: 0; } }
+    .dopa-ring { width: 600px; height: 600px; margin: -300px 0 0 -300px; border-radius: 50%; border: 3px solid var(--dopa-lime); z-index: 99998; /* 大きく作って縮小から始め、拡大しても線が太らないようにする */
+      animation: dopa-ring 0.9s cubic-bezier(.1,.8,.3,1) forwards; }
+    @keyframes dopa-ring { from { transform: scale(0.02); opacity: 1; } to { transform: scale(2.6); opacity: 0; } }
+
+    /* メインのタイトル。コンテナ1つだけを動かし、中身は静止させて再描画を避ける */
+    .dopa-hero { left: 50%; top: 45%; z-index: 100000; text-align: center; white-space: nowrap;
+      animation: dopa-slam 0.9s cubic-bezier(.16,1.4,.3,1) forwards; }
+    @keyframes dopa-slam {
+      0% { transform: translate(-50%, -50%) scale(2.6) skewX(-8deg); opacity: 0.5; } /* 押した直後のフレームから文字が見えるように */
+      14% { transform: translate(-50%, -50%) scale(0.94) skewX(-8deg); opacity: 1; }
+      24% { transform: translate(-50%, -50%) scale(1.03) skewX(-8deg); }
+      34%, 72% { transform: translate(-50%, -50%) scale(1) skewX(-8deg); opacity: 1; }
+      100% { transform: translate(-50%, -62%) scale(1.08) skewX(-8deg); opacity: 0; } }
+    .dopa-label { font-family: 'Unbounded', 'Roboto', sans-serif; font-weight: 700; font-size: min(3vw, 20px);
+      letter-spacing: 0.5em; padding-left: 0.5em; color: var(--dopa-lime); }
+    .dopa-main { font-family: 'Dela Gothic One', 'Noto Sans JP', sans-serif; font-size: min(20vw, 190px); line-height: 1.1; color: #fff;
+      text-shadow: -0.04em 0 0 var(--dopa-cyan), 0.04em 0 0 var(--dopa-pink), 0 0 0.35em #7b5cffcc; /* RGBずれ + ネオンの発光 */ }
+    .dopa-bar { height: 8px; margin: 0.2em auto 0.7em; width: 70%; border-radius: 4px; transform-origin: left center;
+      background: linear-gradient(90deg, var(--dopa-cyan), var(--dopa-lime), var(--dopa-pink));
+      animation: dopa-wipe 0.5s 0.15s cubic-bezier(.2,.9,.2,1) both; }
+    @keyframes dopa-wipe { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+    .dopa-badge { display: inline-block; font-family: 'Unbounded', 'Roboto', sans-serif; font-weight: 900; font-style: italic;
+      font-size: min(6vw, 44px); letter-spacing: 0.06em; padding: 0.12em 0.7em; border-radius: 999px;
+      color: var(--dopa-ink); background: var(--dopa-lime); box-shadow: 0 0 0 3px var(--dopa-ink), 0 0 0 5px var(--dopa-lime);
+      animation: dopa-badge 0.5s 0.25s cubic-bezier(.2,2,.4,1) both; }
+    @keyframes dopa-badge { from { transform: scale(0) rotate(-12deg); } to { transform: scale(1) rotate(-3deg); } }
+
+    .dopa-combo { right: 4vw; top: 10vh; z-index: 100001; text-align: right; transform-origin: right center;
+      font-family: 'Unbounded', 'Roboto', sans-serif; font-weight: 900; font-style: italic; line-height: 0.9;
+      animation: dopa-combo 1.3s cubic-bezier(.2,1.8,.4,1) forwards; }
+    /* 数字はタイトルと同じネオン系: 白→シアン→ライムのグラデーション + 発光 + ピンクのずらし */
+    .dopa-combo b { display: block; padding: 0 0.08em; --dopa-grad: linear-gradient(170deg, #fff 15%, var(--dopa-cyan) 55%, var(--dopa-lime) 95%);
+      background: var(--dopa-grad); -webkit-background-clip: text; background-clip: text; color: transparent;
+      filter: drop-shadow(0.04em 0.03em 0 var(--dopa-pink)) drop-shadow(0 0 0.18em #2ee6ff99); }
+    .dopa-combo b i { font-size: 0.5em; margin-right: 0.04em; vertical-align: 0.35em; font-style: italic;
+      background: none; -webkit-text-fill-color: var(--dopa-pink); }
+    /* 「COMBO」はバッジと同じピル型 */
+    .dopa-combo span { display: inline-block; margin-top: 0.12em; padding: 0.35em 0.9em 0.35em 1.2em; border-radius: 999px;
+      font-size: 0.22em; letter-spacing: 0.35em; color: var(--dopa-lime); background: #0b0b14d9; box-shadow: inset 0 0 0 2px #d4ff3a66; }
+    .dopa-combo.dopa-hyper b { --dopa-grad: linear-gradient(170deg, #fff 10%, var(--dopa-pink) 55%, var(--dopa-violet) 95%);
+      filter: drop-shadow(0.04em 0.03em 0 var(--dopa-cyan)) drop-shadow(0 0 0.18em #ff3d8199); }
+    .dopa-combo.dopa-hyper span { color: #fff; background: linear-gradient(90deg, var(--dopa-pink), var(--dopa-violet)); box-shadow: none; }
+    @keyframes dopa-combo { 0% { transform: scale(2.4) rotate(10deg); opacity: 0; }
+      18% { transform: scale(1) rotate(-6deg); opacity: 1; } 75% { opacity: 1; }
+      100% { transform: translateY(-30px) rotate(-6deg); opacity: 0; } }
+    .dopa-shake { animation: dopa-shake 0.45s cubic-bezier(.36,.07,.19,.97) both; }
+    @keyframes dopa-shake {
+      10%, 90% { transform: translate(-3px, 1px); } 20%, 80% { transform: translate(6px, -4px); }
+      30%, 50%, 70% { transform: translate(-9px, 6px); } 40%, 60% { transform: translate(9px, -6px); } }
+    /* 席替え中の座席カード。押した瞬間から飛行開始まで新しい配置を隠し、Vueの移動トランジションも止めて二重に動かないようにする */
+    .dopa-pre [id^="nextSeatsRow-"] > .sortable-item { opacity: 0; }
+    .dopa-flying .transition-item-move { transition: none !important; }
+    .dopa-flying .seats-scroll-container { overflow: visible; } /* 弧を描いて飛ぶカードが枠で切れないように */
+    .dopa-flight { position: relative; z-index: 5; will-change: transform; }
+    .dopa-flight .seat { box-shadow: 0 10px 24px #0006; }
+    /* 着地したときの光の輪（座席より少し大きい枠が広がって消える） */
+    .dopa-land::after { content: ''; position: absolute; inset: -4px; border-radius: 10px; border: 3px solid var(--dopa-lime);
+      pointer-events: none; animation: dopa-land 0.45s ease-out forwards; }
+    @keyframes dopa-land { from { transform: scale(0.9); opacity: 1; } to { transform: scale(1.35); opacity: 0; } }
+  </style>
+  <script>
+    window.DopamineSekigae = (function () {
+      const COLORS = ['#d4ff3a', '#ff3d81', '#2ee6ff', '#7b5cff', '#ffffff'];
+      const HYPE = ['PERFECT', 'JACKPOT', 'LEGENDARY', 'GODLIKE', 'SSR GET', 'FLAWLESS', 'NEW ERA'];
+      const MAX_PARTICLES = 700; // 連打しても粒子が際限なく増えないよう上限を設ける
+      const rand = (a, b) => a + Math.random() * (b - a);
+      const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+
+      let canvas, ctx, W = 0, H = 0, particles = [], running = false, rainLeft = 0;
+      let combo = 0, lastFire = 0, audio = null;
+      const sprites = {}; // 光る✦は一度だけオフスクリーンに描いて使い回す（毎フレームのshadowBlurが重いため）
+
+      function sparkleSprite(color) {
+        if (!sprites[color]) {
+          const c = document.createElement('canvas'), s = 48, g = c.getContext('2d');
+          c.width = c.height = s;
+          g.shadowBlur = 10; g.shadowColor = color; g.fillStyle = color;
+          g.beginPath(); // 4方向に尖ったキラッ（✦）
+          for (let i = 0; i < 8; i++) {
+            const r = i % 2 ? 4 : 18, a = i * Math.PI / 4 - Math.PI / 2;
+            g.lineTo(s / 2 + Math.cos(a) * r, s / 2 + Math.sin(a) * r);
+          }
+          g.fill();
+          sprites[color] = c;
+        }
+        return sprites[color];
+      }
+
+      function ensureCanvas() {
+        if (canvas) return;
+        canvas = document.createElement('canvas');
+        canvas.className = 'dopa-layer';
+        document.body.appendChild(canvas);
+        ctx = canvas.getContext('2d');
+        const resize = () => {
+          const dpr = Math.min(devicePixelRatio || 1, 1.5); // 高解像度ディスプレイで塗る画素数が増えすぎないよう抑える
+          W = innerWidth; H = innerHeight;
+          canvas.width = W * dpr; canvas.height = H * dpr;
+        };
+        resize();
+        addEventListener('resize', resize);
+      }
+
+      function spawn(p) {
+        if (particles.length >= MAX_PARTICLES) particles.shift(); // 古いものから捨てる
+        p.vr = rand(-0.25, 0.25); p.rot = rand(0, 6.28); p.life = 1;
+        if (!p.color) p.color = pick(COLORS);
+        particles.push(p);
+      }
+
+      function burst(x, y, n, power) {
+        for (let i = 0; i < n; i++) {
+          const a = rand(0, 6.28), s = rand(3, power), r = Math.random();
+          const kind = r < 0.15 ? 'sparkle' : r < 0.25 ? 'ring' : r < 0.35 ? 'tri' : r < 0.6 ? 'spark' : 'rect';
+          const isSpark = kind === 'spark';
+          spawn({
+            x, y, kind, vx: Math.cos(a) * s * (isSpark ? 1.6 : 1), vy: Math.sin(a) * s - (isSpark ? 0 : rand(2, 5)),
+            g: isSpark ? 0.08 : 0.32, drag: isSpark ? 0.92 : 0.985,
+            decay: isSpark ? rand(0.025, 0.045) : rand(0.008, 0.015),
+            size: kind === 'sparkle' ? rand(16, 30) : kind === 'ring' ? rand(8, 14) : rand(7, 13),
+            color: isSpark ? pick(['#ffffff', '#d4ff3a']) : null,
+          });
+        }
+        start();
+      }
+
+      function spawnRain() { // 紙吹雪の雨は大量のsetTimeoutを積まず、毎フレーム数個ずつ降らせる
+        const n = Math.min(rainLeft, 4);
+        rainLeft -= n;
+        for (let i = 0; i < n; i++) {
+          spawn({ x: rand(0, W), y: -20, vx: rand(-1.5, 1.5), vy: rand(2, 5), g: 0.05, drag: 0.995, decay: 0.005,
+            kind: Math.random() < 0.15 ? 'sparkle' : 'rect', size: rand(7, 12) });
+        }
+      }
+
+      function tick() {
+        if (rainLeft > 0) spawnRain();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        const dpr = canvas.width / W;
+        let alive = 0;
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          p.vx *= p.drag; p.vy = p.vy * p.drag + p.g;
+          p.x += p.vx; p.y += p.vy; p.rot += p.vr; p.life -= p.decay;
+          if (p.life <= 0 || p.y > H + 60) continue;
+          particles[alive++] = p; // 生きている粒子だけ前に詰める（毎フレーム新しい配列を作らない）
+          ctx.globalAlpha = p.life > 0.66 ? 1 : p.life * 1.5;
+          if (p.kind === 'spark') {
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            ctx.strokeStyle = p.color; ctx.lineWidth = 2.5; ctx.lineCap = 'round';
+            ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - p.vx * 3, p.y - p.vy * 3); ctx.stroke();
+            continue;
+          }
+          const cos = Math.cos(p.rot) * dpr, sin = Math.sin(p.rot) * dpr;
+          ctx.setTransform(cos, sin, -sin, cos, p.x * dpr, p.y * dpr);
+          const s = p.size;
+          if (p.kind === 'rect') {
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-s / 2, -s / 4, s, s / 2 * Math.cos(p.rot * 2)); // ひらひら回転して見えるよう高さを揺らす
+          } else if (p.kind === 'ring') {
+            ctx.strokeStyle = p.color; ctx.lineWidth = 2.5;
+            ctx.beginPath(); ctx.arc(0, 0, s / 2, 0, 6.28); ctx.stroke();
+          } else if (p.kind === 'tri') {
+            ctx.fillStyle = p.color;
+            ctx.beginPath(); ctx.moveTo(0, -s / 2); ctx.lineTo(s / 2, s / 2); ctx.lineTo(-s / 2, s / 2); ctx.fill();
+          } else {
+            ctx.drawImage(sparkleSprite(p.color), -s / 2, -s / 2, s, s);
+          }
+        }
+        particles.length = alive;
+        if (alive || rainLeft > 0) requestAnimationFrame(tick);
+        else { running = false; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, canvas.width, canvas.height); }
+      }
+
+      function start() { if (!running) { running = true; requestAnimationFrame(tick); } }
+
+      function fx(cls, ms, html) {
+        const d = document.createElement('div');
+        d.className = 'dopa-fx ' + cls;
+        if (html) d.innerHTML = html;
+        document.body.appendChild(d);
+        setTimeout(() => d.remove(), ms);
+        return d;
+      }
+      function retrigger(el, cls, ms) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); setTimeout(() => el.classList.remove(cls), ms); }
+
+      // ---- 効果音（WebAudioで合成。素材ファイル不要） ----
+      function withAudio(play) {
+        try {
+          audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+          const out = audio.createGain();
+          out.gain.value = 0.35; out.connect(audio.destination);
+          const t = audio.currentTime;
+          const tone = (type, f0, f1, start, dur, vol) => {
+            const o = audio.createOscillator(), g = audio.createGain();
+            o.type = type; o.frequency.setValueAtTime(f0, t + start);
+            o.frequency.exponentialRampToValueAtTime(f1, t + start + dur);
+            g.gain.setValueAtTime(vol, t + start); g.gain.exponentialRampToValueAtTime(0.001, t + start + dur);
+            o.connect(g); g.connect(out); o.start(t + start); o.stop(t + start + dur);
+          };
+          const noise = (start, dur, vol, freq) => {
+            const buf = audio.createBuffer(1, audio.sampleRate * dur, audio.sampleRate), d = buf.getChannelData(0);
+            for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 3);
+            const n = audio.createBufferSource(), g = audio.createGain(), f = audio.createBiquadFilter();
+            n.buffer = buf; g.gain.value = vol; f.type = 'bandpass'; f.frequency.value = freq;
+            n.connect(f); f.connect(g); g.connect(out); n.start(t + start);
+          };
+          play(tone, noise);
+        } catch (e) { /* 音が鳴らせない環境では無視 */ }
+      }
+      function hypeSound(level) { // 押した瞬間の「ドーン」+ キラキラ上昇アルペジオ（コンボで音程が上がる）
+        withAudio((tone, noise) => {
+          tone('sine', 160, 30, 0, 0.6, 1);
+          tone('square', 90, 40, 0, 0.25, 0.3);
+          noise(0, 0.4, 0.5, 1200);
+          // BGMと同じAマイナー・ペンタトニックで鳴らし、コンボが増えるほど開始音を1音ずつ上げる（キーから外れない）
+          const PENTA = [0, 3, 5, 7, 10];
+          const note = i => PENTA[i % 5] + 12 * Math.floor(i / 5);
+          const first = Math.min(level - 1, 10);
+          [0, 1, 2, 3, 4, 5, 6].forEach(i => {
+            const f = 440 * Math.pow(2, note(first + i) / 12);
+            tone('square', f, f, 0.06 + i * 0.05, 0.18, 0.12);
+            tone('triangle', f * 2, f * 2, 0.06 + i * 0.05, 0.25, 0.08);
+          });
+        });
+      }
+      function closingSound() { // 全員着地したときの「シャラーン」
+        withAudio((tone, noise) => {
+          noise(0, 0.5, 0.15, 6000);
+          [2637, 2093, 1568, 2093, 2637, 3136].forEach((f, i) => tone('triangle', f, f, i * 0.04, 0.4, 0.07));
+        });
+      }
+
+      // ---- BGM（最初の席替えで流れ始め、押した回数＝おおよその秒数に応じて段階的に盛り上がる） ----
+      // 1秒ごとに押し続ける想定。段階は stageOf() を参照
+      const STAGES = [ // [この回数から, 表示ラベル]
+        [1, 'SEAT SHUFFLE'],  // 1: こもったパッド+ベース。押すたびに音がだんだん開いていく
+        [5, 'WARMING UP'],    // 2: キックと裏拍のハイハットが入り、ノリが出る
+        [9, 'FEVER MODE'],    // 3: クラップ・コード刻み・細かいハイハットでフルグルーヴ
+        [13, 'BUILD UP'],     // 4: 押すたびに細かくなるスネアロールと上昇音。16回目はキックとベースが抜けて溜める
+        [17, 'HYPER FEVER'],  // 5: ドロップ。全部入り+アルペジオ。8回ごとにキーが半音上がる
+      ];
+      const stageOf = combo => STAGES.filter(([from]) => combo >= from).length;
+
+      const bgm = (function () {
+        // 段階ごとにテンポを上げる。ビルドアップ中は押すたびに加速し、ドロップで最速になる
+        const bpmOf = (stg, c) => stg === 5 ? 174 : stg === 4 ? 150 + (c - 12) * 5 : [130, 140, 150][stg - 1];
+        let sixteenth = 60 / 130 / 4;
+        // メインメロディ（1小節16ステップ。[ステップ, 音, 長さ(16分音符の数)]）。Aマイナーでコードに沿わせる
+        const MELODY = [
+          [[0, 81, 3], [3, 79, 3], [6, 76, 2], [8, 81, 2], [10, 83, 2], [12, 84, 2], [14, 83, 2]],
+          [[0, 81, 3], [3, 77, 3], [6, 72, 2], [8, 77, 2], [10, 79, 2], [12, 81, 2], [14, 79, 2]],
+          [[0, 79, 3], [3, 76, 3], [6, 72, 2], [8, 76, 2], [10, 79, 2], [12, 84, 2], [14, 83, 2]],
+          [[0, 83, 3], [3, 79, 3], [6, 74, 2], [8, 79, 2], [10, 83, 2], [12, 86, 2], [14, 88, 2]],
+        ];
+        const CHORDS = [[57, 60, 64], [53, 57, 60], [55, 60, 64], [55, 59, 62]]; // Am - F - C - G（1小節ずつ）
+        const ROOTS = [45, 41, 48, 43];
+        const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+        let out = null, filter = null, echo = null, echoTime = null, noiseBuf = null, riser = null, timer = null, stopTimer = null;
+        let playing = false, stage = 0, combo = 0, transpose = 0, step = 0, nextTime = 0;
+
+        function setup() {
+          if (out) return;
+          audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+          filter = audio.createBiquadFilter(); filter.type = 'lowpass'; filter.frequency.value = 18000;
+          out = audio.createGain(); out.gain.value = 0;
+          const comp = audio.createDynamicsCompressor(); // 楽器が重なるドロップでも音割れしないよう、まとめて圧縮する
+          comp.threshold.value = -12; comp.ratio.value = 6;
+          out.connect(filter); filter.connect(comp); comp.connect(audio.destination);
+          // メロディ用のエコー（付点8分で跳ね返る）。echoへ繋いだ音だけに掛かる
+          echo = audio.createGain(); echo.gain.value = 0.3;
+          echoTime = audio.createDelay(1); echoTime.delayTime.value = sixteenth * 3;
+          const feedback = audio.createGain(); feedback.gain.value = 0.35;
+          echo.connect(echoTime); echoTime.connect(feedback); feedback.connect(echoTime); echoTime.connect(out);
+          noiseBuf = audio.createBuffer(1, audio.sampleRate * 5, audio.sampleRate);
+          const d = noiseBuf.getChannelData(0);
+          for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+        }
+
+        function env(node, t, peak, decay) { // すぐ鳴ってdecay秒で消える音量カーブ
+          node.gain.setValueAtTime(peak, t);
+          node.gain.exponentialRampToValueAtTime(0.0001, t + decay);
+        }
+        function osc(type, freq, t, dur, dest, detune) {
+          const o = audio.createOscillator();
+          o.type = type; o.frequency.value = freq; if (detune) o.detune.value = detune;
+          o.connect(dest); o.start(t); o.stop(t + dur + 0.05);
+          return o;
+        }
+        function noise(t, dur, dest) {
+          const n = audio.createBufferSource();
+          n.buffer = noiseBuf; n.connect(dest); n.start(t, Math.random() * 0.5, dur + 0.05);
+          return n;
+        }
+        function chain(...nodes) { for (let i = 0; i < nodes.length - 1; i++) nodes[i].connect(nodes[i + 1]); return nodes[0]; }
+        function filtered(type, freq) { // 指定フィルタ → 音量 → 出力 の経路を作り、[入口, 音量]を返す
+          const f = audio.createBiquadFilter(), g = audio.createGain();
+          f.type = type; f.frequency.value = freq; chain(f, g, out);
+          return [f, g];
+        }
+
+        function kick(t) {
+          const g = audio.createGain(); g.connect(out); env(g, t, 1, 0.3);
+          const o = osc('sine', 150, t, 0.3, g);
+          o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(45, t + 0.12);
+          const c = audio.createGain(); c.connect(out); env(c, t, 0.25, 0.015); // 「パツッ」というアタックで輪郭を立てる
+          osc('square', 1800, t, 0.02, c);
+        }
+        function hat(t, open) {
+          const [f, g] = filtered('highpass', 7000);
+          env(g, t, open ? 0.12 : 0.07, open ? 0.15 : 0.04); noise(t, 0.2, f);
+        }
+        function clap(t) {
+          const [f, g] = filtered('bandpass', 1500);
+          env(g, t, 0.35, 0.15); noise(t, 0.2, f);
+        }
+        function snare(t, vol) {
+          const [f, g] = filtered('bandpass', 1800);
+          env(g, t, vol, 0.1); noise(t, 0.12, f);
+        }
+        function crash(t) {
+          const [f, g] = filtered('highpass', 4000);
+          env(g, t, 0.25, 1.5); noise(t, 1.5, f);
+        }
+        function impact(t) { // ドロップの瞬間の「ズドン」
+          const g = audio.createGain(); g.connect(out); env(g, t, 1, 1.2);
+          const o = osc('sine', 90, t, 1.2, g);
+          o.frequency.setValueAtTime(90, t); o.frequency.exponentialRampToValueAtTime(30, t + 1);
+          crash(t);
+        }
+        function bass(t, m) {
+          const [f, g] = filtered('lowpass', 700);
+          env(g, t, 0.3, sixteenth * 1.8);
+          osc('sawtooth', mtof(m), t, sixteenth * 2, f);
+          osc('sine', mtof(m - 12), t, sixteenth * 2, g);
+        }
+        function pad(t, chord, dur, pump) { // pump時はキックに合わせて音量が沈んで戻る「うねり」（サイドチェイン風）
+          const [f, g] = filtered('lowpass', 2200);
+          g.gain.setValueAtTime(0, t);
+          for (let b = 0; b < 4; b++) {
+            const bt = t + b * sixteenth * 4;
+            if (pump) g.gain.setValueAtTime(0.01, bt);
+            g.gain.linearRampToValueAtTime(0.09, bt + sixteenth * (pump ? 3 : 1));
+          }
+          g.gain.linearRampToValueAtTime(0, t + dur);
+          chord.forEach(m => { osc('sawtooth', mtof(m), t, dur, f, -8); osc('sawtooth', mtof(m), t, dur, f, 8); });
+        }
+        function stab(t, chord) {
+          const [f, g] = filtered('lowpass', 3500);
+          env(g, t, 0.08, 0.12);
+          chord.forEach(m => osc('square', mtof(m + 12), t, 0.12, f));
+        }
+        function arp(t, m) {
+          const g = audio.createGain(); g.connect(out);
+          env(g, t, 0.07, sixteenth * 0.9);
+          osc('square', mtof(m), t, sixteenth, g);
+          osc('triangle', mtof(m + 12), t, sixteenth, g);
+        }
+        function supersaw(t, freq, dur, dest, voices) { // 少しずつずらしたノコギリ波を重ねた、分厚く広がる音
+          for (let v = 0; v < voices; v++) osc('sawtooth', freq, t, dur, dest, (v - (voices - 1) / 2) * 9);
+        }
+        function lead(t, m, len, big) { // メロディ。FEVER MODEでは軽いプラック、ドロップでは分厚いスーパーソウ
+          const [f, g] = filtered('lowpass', big ? 6000 : 3000);
+          const dur = sixteenth * len;
+          g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(big ? 0.06 : 0.09, t + 0.008);
+          if (big) { g.gain.setValueAtTime(0.06, t + dur * 0.8); g.gain.linearRampToValueAtTime(0, t + dur); }
+          else g.gain.exponentialRampToValueAtTime(0.0001, t + 0.25);
+          g.connect(echo);
+          if (big) { supersaw(t, mtof(m + transpose), dur, f, 5); osc('square', mtof(m + transpose - 12), t, dur, f); }
+          else { osc('square', mtof(m + transpose), t, 0.25, f); osc('triangle', mtof(m + transpose + 12), t, 0.25, f); }
+        }
+        function bigChord(t, chord, dur) { // ドロップ用の分厚いコード。キックに合わせて沈んで戻る
+          const [f, g] = filtered('lowpass', 5000);
+          g.gain.setValueAtTime(0, t);
+          for (let b = 0; b < 4; b++) {
+            const bt = t + b * sixteenth * 4;
+            g.gain.setValueAtTime(0.005, bt);
+            g.gain.linearRampToValueAtTime(0.045, bt + sixteenth * 2.5);
+          }
+          g.gain.linearRampToValueAtTime(0, t + dur);
+          chord.forEach(m => supersaw(t, mtof(m), dur, f, 5));
+        }
+        function uplift(t, sec) { // 4小節の終わりに「シュワー」と持ち上げる
+          const [f, g] = filtered('highpass', 1000);
+          f.frequency.setValueAtTime(1000, t); f.frequency.exponentialRampToValueAtTime(10000, t + sec);
+          g.gain.setValueAtTime(0.001, t); g.gain.exponentialRampToValueAtTime(0.12, t + sec);
+          g.gain.linearRampToValueAtTime(0, t + sec + 0.02);
+          noise(t, sec, f);
+        }
+        function startRiser(t, sec) { // ビルドアップの「シュイーン」と上がっていく音
+          stopRiser(t);
+          const [f, g] = filtered('bandpass', 400);
+          f.Q.value = 4;
+          f.frequency.setValueAtTime(400, t); f.frequency.exponentialRampToValueAtTime(9000, t + sec);
+          g.gain.setValueAtTime(0.02, t); g.gain.linearRampToValueAtTime(0.25, t + sec);
+          riser = { src: noise(t, sec, f), gain: g };
+        }
+        function stopRiser(t) {
+          if (!riser) return;
+          riser.gain.gain.cancelScheduledValues(t);
+          riser.gain.gain.setValueAtTime(riser.gain.gain.value, t);
+          riser.gain.gain.linearRampToValueAtTime(0, t + 0.05);
+          riser = null;
+        }
+
+        function scheduleStep(s, t) { // 16分音符1つぶんを予約する
+          const bar = Math.floor(s / 16) % 4, pos = s % 16;
+          const chord = CHORDS[bar].map(m => m + transpose), root = ROOTS[bar] + transpose;
+          const breakdown = stage === 4 && combo >= 16; // ドロップ直前はキックとベースを抜いて溜める
+          if (pos === 0) {
+            if (stage === 5) bigChord(t, chord, sixteenth * 16); else pad(t, chord, sixteenth * 16, stage >= 2);
+          }
+          if (stage === 3 || stage === 5) { // メロディ
+            const note = MELODY[bar].find(([p]) => p === pos);
+            if (note) lead(t, note[1], note[2], stage === 5);
+          }
+          if ((stage === 3 || stage === 5) && bar === 3 && pos === 8) uplift(t, sixteenth * 8);
+          if (!breakdown) {
+            if (stage >= 2 && pos % 4 === 0) kick(t);
+            if (pos % 4 === 2) bass(t, root); // 裏拍のベースで跳ねるノリを出す
+            if (stage >= 2 && pos % 4 === 3) bass(t, root + 12);
+          }
+          if (stage >= 2 && pos % 4 === 2) hat(t, true);
+          if (stage >= 3 && pos % 2 === 0 && pos % 4 !== 2) hat(t, false);
+          if (stage === 5 && pos % 2 === 1) hat(t, false);
+          if (stage >= 3 && stage !== 4 && (pos === 4 || pos === 12)) clap(t);
+          if (stage >= 3 && pos % 4 === 2) stab(t, chord);
+          if (stage === 4) { // 押すたびにスネアロールが細かく・大きくなる（4分 → 8分 → 16分）
+            const every = combo >= 15 ? 1 : combo >= 14 ? 2 : 4;
+            if (pos % every === 0) snare(t, 0.12 + (combo - 13) * 0.06);
+          }
+          if (stage === 4 || stage === 5) {
+            const tones = [chord[0], chord[1], chord[2], chord[0] + 12];
+            const up = pos < 8 ? pos % 4 : 3 - (pos % 4); // 前半は上がり、後半は下がる
+            arp(t, tones[up] + 12 + (pos >= 8 && pos < 12 ? 12 : 0));
+          }
+        }
+
+        function tick() { // 少し先（0.12秒）まで先読みして予約する、WebAudioの定番スケジューラ
+          while (nextTime < audio.currentTime + 0.12) {
+            scheduleStep(step, nextTime);
+            nextTime += sixteenth; step++;
+          }
+        }
+
+        function setCutoff(freq, sec) {
+          const t = audio.currentTime;
+          filter.frequency.cancelScheduledValues(t);
+          filter.frequency.setValueAtTime(filter.frequency.value, t);
+          filter.frequency.exponentialRampToValueAtTime(freq, t + sec);
+        }
+
+        function update(newCombo) {
+          try {
+            setup();
+            const t = audio.currentTime;
+            const newStage = stageOf(newCombo);
+            if (!playing) {
+              playing = true; step = 0; nextTime = t + 0.02;
+              out.gain.cancelScheduledValues(t);
+              out.gain.setValueAtTime(0.0001, t); out.gain.exponentialRampToValueAtTime(0.32, t + 0.3);
+              filter.frequency.setValueAtTime(500, t);
+              clearInterval(timer); timer = setInterval(tick, 25);
+            }
+            if (newStage === 1) setCutoff([600, 1000, 1800, 3200][Math.min(newCombo, 4) - 1], 0.4); // 押すたびにこもりが取れていく
+            else if (newStage !== stage) setCutoff(18000, newStage === 2 ? 0.3 : 0.05);
+            if (newStage !== stage) {
+              if (newStage === 2 || newStage === 3) crash(t);
+              if (newStage === 4) startRiser(t, 4);
+              if (newStage === 5) { stopRiser(t); impact(t); }
+            }
+            if (newStage === 5 && newCombo > 17 && (newCombo - 17) % 8 === 0) crash(t); // キーが上がるたびにクラッシュ
+            stage = newStage; combo = newCombo;
+            sixteenth = 60 / bpmOf(newStage, newCombo) / 4;
+            echoTime.delayTime.setValueAtTime(sixteenth * 3, t);
+            transpose = newStage === 5 ? Math.min(Math.floor((newCombo - 17) / 8), 6) : 0;
+            // コンボが途切れたら（次の押下までの猶予と同じ4秒）、こもらせながらフェードアウトする
+            clearTimeout(stopTimer);
+            stopTimer = setTimeout(stop, 4000);
+          } catch (e) { /* 音が鳴らせない環境では無視 */ }
+        }
+
+        function stop() {
+          if (!playing) return;
+          playing = false; stage = 0; combo = 0;
+          const t = audio.currentTime;
+          stopRiser(t);
+          setCutoff(300, 1.5);
+          out.gain.cancelScheduledValues(t);
+          out.gain.setValueAtTime(out.gain.value, t); out.gain.linearRampToValueAtTime(0, t + 1.5);
+          setTimeout(() => { if (!playing) clearInterval(timer); }, 1600);
+        }
+
+        return { update };
+      })();
+
+      // ---- 席替えそのものの演出: 生徒カードが元の席から新しい席へ弧を描いて飛ぶ ----
+      let pendingShuffle = null, closingTimer = null, cleanupTimer = null;
+      const getApp = () => (typeof app !== 'undefined' ? app : null); // 本体のVueインスタンスはconst宣言なのでwindow.appでは参照できない
+      const resultCard = () => document.getElementById('next-seats-card');
+      const seatEl = (row, col) => document.querySelector('#nextSeatsRow-' + row + '-' + col + ' > .sortable-item');
+
+      function namePositions(table) { // 名前 → 座標の一覧（同名の生徒は出現順に対応づける）
+        const map = {};
+        table.forEach((cols, row) => cols.forEach((name, col) => {
+          if (name) (map[name] = map[name] || []).push([row, col]);
+        }));
+        return map;
+      }
+
+      function stopFlights() { // 連打されたら飛行中のカードを即座に着地させて次の演出に備える
+        clearTimeout(closingTimer); clearTimeout(cleanupTimer);
+        document.querySelectorAll('.dopa-flight').forEach(el => {
+          el.getAnimations().forEach(a => a.cancel());
+          el.classList.remove('dopa-flight');
+        });
+      }
+
+      function flySeats(fromTable) {
+        const card = resultCard();
+        const app = getApp();
+        if (!card || !app) return 0;
+        card.classList.remove('dopa-pre');
+        const from = namePositions(fromTable);
+        const flights = [];
+        app.nextSeatsTable.forEach((cols, row) => cols.forEach((name, col) => {
+          const el = name && seatEl(row, col);
+          if (!el) return;
+          const src = from[name] && from[name].shift();
+          const srcEl = src && seatEl(src[0], src[1]);
+          const a = el.getBoundingClientRect(), b = srcEl ? srcEl.getBoundingClientRect() : null;
+          // 元の席がない（新しく追加された生徒など）場合は上から降ってくる
+          const dx = b ? b.left - a.left : rand(-60, 60), dy = b ? b.top - a.top : -a.top - 80;
+          flights.push({ el, dx, dy });
+        }));
+        if (!flights.length) return 0;
+
+        flights.sort(() => Math.random() - 0.5); // 飛び出す順番はランダムにして「シャッフル感」を出す
+        const DURATION = 450;
+        const step = Math.min(10, 300 / flights.length); // 「席替え」の文字が消えた直後（約0.9秒）に全員着地し終えるよう、人数が多いほど間隔を詰める
+        flights.forEach(({ el, dx, dy }, i) => {
+          const delay = i * step;
+          const dist = Math.hypot(dx, dy) || 1;
+          const bend = rand(0.25, 0.45) * (Math.random() < 0.5 ? -1 : 1); // 進行方向に対して横へふくらませて弧にする
+          const mx = dx / 2 + (-dy / dist) * dist * bend, my = dy / 2 + (dx / dist) * dist * bend - 30;
+          const spin = rand(-25, 25);
+          el.classList.add('dopa-flight');
+          const anim = el.animate([
+            { transform: `translate(${dx}px, ${dy}px)` },
+            { transform: `translate(${dx}px, ${dy - 8}px) scale(1.15) rotate(${-spin / 3}deg)`, offset: 0.15 },
+            { transform: `translate(${mx}px, ${my}px) scale(1.35) rotate(${spin}deg)`, offset: 0.55 },
+            { transform: 'translate(0, 0) scale(1.12)', offset: 0.85 },
+            { transform: 'none' },
+          ], { duration: DURATION, delay, easing: 'cubic-bezier(.45,0,.25,1)', fill: 'backwards' });
+          anim.onfinish = () => {
+            el.classList.remove('dopa-flight');
+            retrigger(el, 'dopa-land', 500);
+            const r = el.getBoundingClientRect();
+            if (r.bottom > 0 && r.top < H) burst(r.left + r.width / 2, r.top + r.height / 2, 6, 5);
+          };
+        });
+        return flights.length * step + DURATION; // 全員が着地し終わるまでの時間
+      }
+
+      function impact(x, y) { // 押した瞬間のボタン周りの衝撃
+        fx('dopa-flash', 400);
+        const ring = fx('dopa-ring', 1000);
+        ring.style.left = x + 'px'; ring.style.top = y + 'px';
+        burst(x, y, 70, 14);
+        retrigger(document.querySelector('.v-application') || document.body, 'dopa-shake', 500);
+      }
+
+      function hype(level) { // 押した瞬間に文字と音を最大の勢いで出す
+        const stage = stageOf(level), fever = stage >= 3; // BGMの段階に合わせて、FEVER MODE以降は暗転を紫にする
+        const cx = W / 2, cy = H * 0.45;
+        hypeSound(level);
+        if (navigator.vibrate) navigator.vibrate([60, 30, 120]);
+        fx('dopa-scrim' + (fever ? ' dopa-fever' : ''), 1000);
+        fx('dopa-glow', 1000);
+        fx('dopa-speedlines', 1000);
+        [[0, '#2ee6ff'], [100, '#ff3d81']].forEach(([d, color]) => setTimeout(() => {
+          const ring = fx('dopa-ring', 1000);
+          ring.style.left = cx + 'px'; ring.style.top = cy + 'px'; ring.style.borderColor = color;
+        }, d));
+        fx('dopa-hero', 1000,
+          '<div class="dopa-label">' + STAGES[stage - 1][1] + '</div>' +
+          '<div class="dopa-main">席替え</div>' +
+          '<div class="dopa-bar"></div>' +
+          '<div class="dopa-badge">' + pick(HYPE) + '</div>');
+        if (level >= 2) {
+          fx('dopa-combo' + (stage === 5 ? ' dopa-hyper' : ''), 1400, '<b><i>×</i>' + level + '</b><span>COMBO</span>').style.fontSize = Math.min(48 + level * 8, 140) + 'px';
+        }
+        const power = 16 + Math.min(level, 8) * 2;
+        burst(cx, cy, 160, power + 4);
+        setTimeout(() => { burst(W * 0.12, H * 0.75, 50, 20); burst(W * 0.88, H * 0.75, 50, 20); }, 120);
+      }
+
+      function closing(card) { // 全員が着地したら、座席表の上で紙吹雪を降らせて締める
+        closingSound();
+        const r = card ? card.getBoundingClientRect() : null;
+        if (r && r.bottom > 0 && r.top < H) {
+          const ring = fx('dopa-ring', 1000);
+          ring.style.left = (r.left + r.width / 2) + 'px'; ring.style.top = (r.top + r.height / 2) + 'px';
+          burst(r.left + r.width / 2, r.top + r.height / 2, 80, 16);
+        }
+        rainLeft = Math.min(rainLeft + 140, 300);
+        start();
+      }
+
+      function fire() {
+        ensureCanvas();
+        const now = Date.now();
+        combo = now - lastFire < 4000 ? combo + 1 : 1;
+        lastFire = now;
+
+        stopFlights();
+        document.querySelectorAll('.dopa-fx').forEach(el => el.remove()); // 連打時に前回の演出要素が積み重ならないよう片付ける
+
+        // 席替え前の配置を控えておく。前回の結果が表示中ならそこから、初回は「今の座席」から飛ばす
+        const app = getApp();
+        const shown = app ? app.nextSeatsTable.map(r => r.slice()) : [];
+        const fromTable = shown.some(r => r.some(Boolean)) ? shown : (app ? app.seatsTable.map(r => r.slice()) : []);
+
+        const card = resultCard();
+        if (card) card.classList.add('dopa-pre', 'dopa-flying'); // 席替え処理が結果を描画する前に隠しておく
+
+        // 1. 押した瞬間: ボタンの衝撃 + 文字と音
+        const btn = pressedButton || document.querySelector('.open-btn');
+        pressedButton = null;
+        const r = btn ? btn.getBoundingClientRect() : null;
+        impact(r && r.width ? r.left + r.width / 2 : W / 2, r && r.width ? r.top + r.height / 2 : H / 2);
+        hype(combo);
+        bgm.update(combo); // 最初の席替えでBGMを流し始め、押した回数に応じて盛り上げる
+
+        // 2. 席替え処理が結果を描画し終えたら、本体からseatsRendered()が呼ばれて席が飛び始める
+        pendingShuffle = { fromTable, card };
+      }
+
+      function isResultOnScreen(app) { // 席替え後テーブルのDOMに新しい名前が描画済みか（本体は座席表を作り直してから描画するため、合図の時点ではまだ古い要素のことがある）
+        return app.nextSeatsTable.every((cols, row) => cols.every((name, col) => {
+          const input = document.querySelector('#nextSeatsRow-' + row + '-' + col + ' input');
+          return input && input.value === name;
+        }));
+      }
+
+      function seatsRendered(tries = 0) {
+        if (!pendingShuffle) return; // 演出なしで結果が描画された場合（復元など）は何もしない
+        const app = getApp();
+        if (app && !isResultOnScreen(app) && tries < 30) { // 描画されるまで毎フレーム確認する（通常は1〜2フレーム）
+          requestAnimationFrame(() => seatsRendered(tries + 1));
+          return;
+        }
+        const { fromTable, card } = pendingShuffle;
+        pendingShuffle = null;
+        if (card && !(app && app.error)) { // 座席表が画面外なら、文字が出ている間に見える位置までスクロールする
+          const rect = card.getBoundingClientRect();
+          if (rect.top < 0 || rect.bottom > H) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        const total = flySeats(fromTable);
+        if (card) card.classList.remove('dopa-pre');
+        // 3. 全員着地で締め
+        if (total) closingTimer = setTimeout(() => closing(card), total);
+        cleanupTimer = setTimeout(() => card && card.classList.remove('dopa-flying'), total + 100);
+      }
+
+      // ---- 押し始め（pointerdown）で席替えを始める ----
+      // clickは指やマウスを離したときに発火するため、その分だけ演出の開始が遅れる。
+      // 押した瞬間に席替え処理を走らせ、離したときのclickは二重実行にならないよう握りつぶす
+      const SEKIGAE_BUTTONS = '.open-btn, [aria-label="席を並び替える"]';
+      let pressedButton = null, swallowClick = false;
+      document.addEventListener('pointerdown', e => {
+        const btn = e.button === 0 && e.target.closest && e.target.closest(SEKIGAE_BUTTONS);
+        const app = getApp();
+        if (!btn || !app) return;
+        pressedButton = btn; // 衝撃波を実際に押したボタンから出すため
+        swallowClick = true;
+        app.changeSeatsProcess();
+      }, true);
+      document.addEventListener('click', e => {
+        if (!swallowClick || e.detail === 0) return; // キーボード操作（Enter/Space）のclickはdetailが0なのでそのまま通す
+        swallowClick = false;
+        if (e.target.closest && e.target.closest(SEKIGAE_BUTTONS)) {
+          e.stopPropagation(); // キャプチャ段階で止め、ボタン本体の@clickまで届かせない
+          e.preventDefault();
+        }
+      }, true);
+      document.addEventListener('pointercancel', () => { swallowClick = false; }, true); // スクロール等で押下が取り消された場合
+
+      // 初回の演出でフォントが間に合わず代替フォントで出ないよう、先に読み込んでおく
+      if (document.fonts) ['400 1em "Dela Gothic One"', '900 1em Unbounded', '700 1em Unbounded'].forEach(f => document.fonts.load(f, '席替えA'));
+
+      return { fire, seatsRendered };
+    })();
   </script>
 </body>
 
