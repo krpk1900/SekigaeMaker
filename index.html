@@ -2989,6 +2989,12 @@
             for (let i = 0; i < data.seatsTable.length; i++) {
               this.nextSeatsTable.splice(i, 1, data.seatsTable[i].slice());
             }
+            // 空席→名前入りでキー（uniqueKey）が変わり座席のDOMが作り直されるため、
+            // 席替えフロー（changeSeats）と同様にDOM更新後にSortableJSを再セットする。
+            // これをしないと復元直後にドラッグできない（watcher側の再セットは名前反映前のDOMに付いてしまう）
+            this.$nextTick(function () {
+              setTimeout(this.setSortableJS, 100);
+            });
           });
           // 条件は保存していないため、復元した座席と整合させるためデフォルトへリセットする
           this.nearConditions = [['', '', '']];

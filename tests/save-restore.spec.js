@@ -82,4 +82,69 @@ test.describe('保存・復元', () => {
 
     expect(coloredEmptySeats).toBe(0); // 旧実装では色が残り 0 より大きくなる
   });
+
+  // 復元すると空席→名前入りで座席のキーが変わりDOMが作り直されるが、
+  // 旧実装ではSortableJSを再セットしていなかったため、復元直後はドラッグできなかった。
+  // 座席数が同じ復元（watcherが走らない）と異なる復元（watcherが名前反映前に再セットする）の両方を確認する
+  for (const { title, changeSizeBeforeRestore } of [
+    { title: '座席数が同じ', changeSizeBeforeRestore: false },
+    { title: '座席数が異なる', changeSizeBeforeRestore: true },
+  ]) {
+    test(`${title}状態から復元した直後に、席替え後テーブルをドラッグで入れ替えられる`, async ({ page }) => {
+      await page.evaluate(() => {
+        app.setDemoData();
+        app.landing = false;
+        app.drawer = false;
+        app.updateInformation = false;
+      });
+      await page.waitForTimeout(200);
+      await page.evaluate(() => {
+        // landingのwatcherが新機能モーダルを開くため、watcher実行後に閉じる（開いたままだとドラッグを遮る）
+        app.showNewFeatureModal = false;
+        app.changeSeats();
+        app.saveName = 'テスト保存';
+        app.saveWithName(true);
+      });
+      await page.waitForTimeout(300);
+      if (changeSizeBeforeRestore) {
+        await page.evaluate(() => { app.seatsSizeX = 7; });
+        await page.waitForTimeout(300);
+      }
+
+      await page.evaluate(() => { app.restoreByName(app.getSavedList()[0].id); });
+      await page.waitForTimeout(500); // nextTick＋setTimeoutでのSortableJS再セットを待つ
+
+      // 全席にSortableJSがセットされている
+      const unbound = await page.evaluate(() => {
+        let count = 0;
+        for (let row = 0; row < app.seatsSizeY; row++) {
+          for (let col = 0; col < app.seatsSizeX; col++) {
+            if (!Sortable.get(document.getElementById(`nextSeatsRow-${row}-${col}`))) count += 1;
+          }
+        }
+        return count;
+      });
+      expect(unbound).toBe(0); // 旧実装では全席（36）がセットされていない
+
+      // 実際にマウスでドラッグして(0,0)と(0,1)が入れ替わる
+      const before = await page.evaluate(() => [app.nextSeatsTable[0][0], app.nextSeatsTable[0][1]]);
+      await page.locator('#nextSeatsRow-0-0 input').scrollIntoViewIfNeeded(); // 席替え後テーブルは初期表示では画面外にある
+      const from =await page.locator('#nextSeatsRow-0-0 input').boundingBox();
+      const to = await page.locator('#nextSeatsRow-0-1 input').boundingBox();
+      const y = from.y + from.height / 2;
+      await page.mouse.move(from.x + from.width / 2, y);
+      await page.mouse.down();
+      for (let i = 1; i <= 15; i++) {
+        await page.mouse.move(from.x + from.width / 2 + (to.x - from.x) * i / 15, y, { steps: 2 });
+      }
+      await page.mouse.up();
+      await page.waitForTimeout(600); // swapアニメーションを待つ
+
+      const after = await page.evaluate(() => [
+        document.querySelector('#nextSeatsRow-0-0 input').value,
+        document.querySelector('#nextSeatsRow-0-1 input').value,
+      ]);
+      expect(after).toEqual([before[1], before[0]]);
+    });
+  }
 });
