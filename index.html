@@ -2878,8 +2878,14 @@
           }
         },
         getSavedList() { // 保存済みデータの一覧を取得する
-          const list = JSON.parse(localStorage.getItem('sekigae_saved_list'));
-          return list || [];
+          // 一覧が壊れていると（不正なJSONや配列以外）、ここで例外になって復元ダイアログが開かず保存もできなくなり、
+          // localStorageを手で消さない限り保存・復元が使えなくなる。読めない一覧は空として扱い、次の保存で作り直す
+          try {
+            const list = JSON.parse(localStorage.getItem('sekigae_saved_list'));
+            return Array.isArray(list) ? list : [];
+          } catch (e) {
+            return [];
+          }
         },
         printSeats() { // 席替え後の座席表を印刷する（印刷内容は#print-areaで組み立てる）
           if (!this.hasNextSeatsResult) {
