@@ -772,4 +772,27 @@ test.describe('localStorageが使えない環境', () => {
     const keys = await page.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith('sekigae_')));
     expect(keys).toEqual([]);
   });
+
+  test('上書き保存で一覧の書き込みだけ失敗したときは、元の保存データがそのまま残る', async ({ page }) => {
+    await openApp(page);
+    await prepareResult(page);
+    await saveViaUi(page, '1学期');
+    await expect(dialog(page, '結果を保存')).toHaveCount(0);
+    const before = await readStorage(page);
+
+    // 席替えし直して同名で上書き保存するが、一覧の書き込みだけ失敗させる
+    await page.evaluate(() => { app.changeSeats(); });
+    await page.evaluate(() => {
+      const original = Storage.prototype.setItem;
+      Storage.prototype.setItem = function (key, value) {
+        if (key === 'sekigae_saved_list') throw new DOMException('quota', 'QuotaExceededError');
+        return original.call(this, key, value);
+      };
+    });
+    await saveViaUi(page, '1学期');
+    await dialog(page, '上書き確認').getByRole('button', { name: '上書き保存' }).click();
+    await expect(dialog(page, '結果を保存')).toContainText('保存できませんでした');
+    expect(await readStorage(page)).toEqual(before);
+  });
 });
+

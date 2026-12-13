@@ -2911,12 +2911,17 @@
           };
           list.push({ id: id, name: name, savedAt: new Date().toISOString() });
           // 容量超過やストレージを使えない設定のときは書き込めないので、ダイアログを開いたままエラーを表示する。
-          // 一覧に載らない本体が残らないよう、一覧の書き込みに失敗したら書き込んだ本体を消す
-          // （上書き時は元の本体も消えるが、一覧にあって本体が無い項目は復元を押しても何も起きないだけで済む）
+          // 一覧の書き込みに失敗したら、本体を書き込む前の状態に戻す（新規保存なら消し、上書きなら元の本体を書き戻す）。
+          // 一覧に載らない本体が残ったり、上書きに失敗しただけで保存済みの結果が消えたりしないようにするため
           const dataKey = 'sekigae_data_' + id;
+          const previousData = readStorage(dataKey);
           let isSaved = writeStorage(dataKey, JSON.stringify(data));
           if (isSaved && !writeStorage('sekigae_saved_list', JSON.stringify(list))) {
-            removeStorage(dataKey);
+            if (previousData === null) {
+              removeStorage(dataKey);
+            } else {
+              writeStorage(dataKey, previousData);
+            }
             isSaved = false;
           }
           if (!isSaved) {
