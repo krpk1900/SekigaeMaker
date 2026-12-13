@@ -2689,14 +2689,14 @@
           return (this.nearPartnersByName.get(studentName) || []).every(({ partner, distance }) => {
             const partnerPosition = this.getPositionFromWorkNextSeatsTable(partner); // すでに配置されていればその座標、まだ配置されてなければfalse
             if (partnerPosition === false) return true; // 相手がまだ配置されていなければ、ここでは距離を判定しない（相手を配置する際に改めてチェックされる）
-            return this.maxDistance(p, partnerPosition) <= distance;
+            return !(this.maxDistance(p, partnerPosition) > distance); // 距離のmaxが条件distanceより上なら満たさない（distanceが数値でないときは満たす扱い。従来と同じ）
           });
         },
         checkFar(studentName, p) { // 引数の生徒を座標pに配置しても、離す条件を満たすならtrue、満たさないならfalseを返す
           return (this.farPartnersByName.get(studentName) || []).every(({ partner, distance }) => {
             const partnerPosition = this.getPositionFromWorkNextSeatsTable(partner); // すでに配置されていればその座標、まだ配置されてなければfalse
             if (partnerPosition === false) return true; // 相手がまだ配置されていなければ、ここでは距離を判定しない（相手を配置する際に改めてチェックされる）
-            return this.maxDistance(p, partnerPosition) >= distance;
+            return !(this.maxDistance(p, partnerPosition) < distance); // 距離のmaxが条件distanceより下なら満たさない（distanceが数値でないときは満たす扱い。従来と同じ）
           });
         },
         checkGender(studentName, p) { // 引数の生徒を座標pに配置したとき、性別の条件を満たすならtrue、満たさないならfalseを返す
