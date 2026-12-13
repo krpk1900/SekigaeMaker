@@ -110,14 +110,6 @@ function installHarness() {
     return false;
   };
 
-  // 前側（最前列・前2列）と後ろ側（最後列・後2列）の条件を使うかどうか。
-  // 縦3列以下では前側と後ろ側の対象行が重なり、既知のバグ（後述の test.fixme）で生徒が消えるため、
-  // 通常のファズでは片側だけに絞る（opts.allowRowOverlap で両側を許可）
-  H.rowSides = function (rng, input, opts = {}) {
-    if (input.y > 3 || opts.allowRowOverlap) return { front: true, back: true };
-    return rng() < 0.5 ? { front: true, back: false } : { front: false, back: true };
-  };
-
   // 条件なし（全員移動・性別固定のみ）のケース
   H.genPlainCase = function (rng, opts) {
     const input = H.genBase(rng, opts);
@@ -165,11 +157,10 @@ function installHarness() {
       return out;
     };
     input.fix = take(() => true, randInt(rng, 0, 2 * level)).map(n => [n, W[n][1] + 1, W[n][0] + 1]);
-    const side = H.rowSides(rng, input, opts);
-    input.front = take(p => p[1] === 0, side.front ? randInt(rng, 0, 2 * level) : 0);
-    input.back = take(p => p[1] === input.y - 1, side.back ? randInt(rng, 0, 2 * level) : 0);
-    input.front2 = take(p => p[1] <= 1, side.front ? randInt(rng, 0, 2 * level) : 0);
-    input.back2 = take(p => p[1] >= input.y - 2, side.back ? randInt(rng, 0, 2 * level) : 0);
+    input.front = take(p => p[1] === 0, randInt(rng, 0, 2 * level));
+    input.back = take(p => p[1] === input.y - 1, randInt(rng, 0, 2 * level));
+    input.front2 = take(p => p[1] <= 1, randInt(rng, 0, 2 * level));
+    input.back2 = take(p => p[1] >= input.y - 2, randInt(rng, 0, 2 * level));
 
     const maxDist = Math.max(input.x, input.y) - 2; // 距離の選択肢は 0〜max(x,y)-2
     if (maxDist >= 0 && uniques.length >= 2) {
@@ -232,11 +223,10 @@ function installHarness() {
       const p = freeSeats.splice(idx, 1)[0];
       input.fix.push([name, p[1] + 1, p[0] + 1]);
     });
-    const side = H.rowSides(rng, input, opts);
-    input.front = take(side.front ? randInt(rng, 0, Math.min(input.x, 4)) : 0);
-    input.back = take(side.back ? randInt(rng, 0, Math.min(input.x, 4)) : 0);
-    input.front2 = take(side.front ? randInt(rng, 0, Math.min(input.x * 2, 4)) : 0);
-    input.back2 = take(side.back ? randInt(rng, 0, Math.min(input.x * 2, 4)) : 0);
+    input.front = take(randInt(rng, 0, Math.min(input.x, 4)));
+    input.back = take(randInt(rng, 0, Math.min(input.x, 4)));
+    input.front2 = take(randInt(rng, 0, Math.min(input.x * 2, 4)));
+    input.back2 = take(randInt(rng, 0, Math.min(input.x * 2, 4)));
 
     const fixedNames = new Set(input.fix.map(f => f[0]));
     const maxDist = Math.max(input.x, input.y) - 2;
@@ -514,22 +504,17 @@ test.describe('席替えアルゴリズムの不変条件（ランダム入力�
   });
 });
 
-test.describe('前側と後ろ側の行条件が重なる小さな座席表（既知のバグ）', () => {
+test.describe('前側と後ろ側の行条件が重なる小さな座席表', () => {
   let pageErrors;
 
   test.beforeEach(async ({ page }) => {
     pageErrors = await setupPage(page);
   });
 
-  // バグ: 縦が3列以下だと、前側（最前列・前2列）と後ろ側（最後列・後2列）の対象行が重なる。
-  // changeFrontSeats() は配置した座席を dupFrontTwoRowsSeatsIndex からしか消さず、changeBackSeats() も
-  // dupBackTwoRowsSeatsIndex からしか消さない。changeFrontTwoRowsSeats() は後ろ側の配列から一切消さない。
-  // そのため後から走る行条件の処理が、既に生徒が座っている席を選んで上書きし、
-  // 「生徒が1人消えて、空席が1つできる」結果がエラーなしで返る（index.html の changeFrontSeats/changeBackSeats/changeFrontTwoRowsSeats）。
-  // 再現手順: 座席数を 横2×縦1 にし、2人(A,B)を入力 → 最前列にA、最後列にBを指定 → 席替えを数回押すと、
-  //           約半分の確率で結果にAかBの片方しか表示されない。
-  // 縦2列で「最前列 + 後ろ2列以内」、縦3列で「前2列以内 + 後ろ2列以内」の組み合わせでも同様に起きる。
-  test.fixme('縦1〜3列で前側と後ろ側の行条件を併用しても、生徒が消えず全条件が成立する', async ({ page }) => {
+  // 縦が3列以下だと、前側（最前列・前2列）と後ろ側（最後列・後2列）の対象行が重なる。
+  // 以前は行条件の配置処理が配置済みの座席を他の行条件の候補から消しておらず、後から走る処理が
+  // 既に生徒が座っている席を選んで上書きし、「生徒が1人消えて空席が1つできる」結果がエラーなしで返っていた。
+  test('縦1〜3列で前側と後ろ側の行条件を併用しても、生徒が消えず全条件が成立する', async ({ page }) => {
     const cases = [
       makeInput({ seats: [['A', 'B']], front: ['A'], back: ['B'] }), // 縦1列: 最前列 = 最後列
       makeInput({ seats: [['A', 'B'], ['C', 'D']], front: ['A'], back2: ['B'] }), // 縦2列: 最前列 ⊂ 後ろ2列
@@ -544,7 +529,7 @@ test.describe('前側と後ろ側の行条件が重なる小さな座席表（�
     }
     // 縦1〜3列で前側・後ろ側の条件を自由に組み合わせたランダム入力（充足可能なもの）でも同様
     for (const y of [1, 2, 3]) {
-      const report = await page.evaluate(({ seed, y }) => window.__fuzz.fuzz('witness', seed, 40, { y, allowRowOverlap: true }), { seed: BASE_SEED + 10 + y, y });
+      const report = await page.evaluate(({ seed, y }) => window.__fuzz.fuzz('witness', seed, 40, { y }), { seed: BASE_SEED + 10 + y, y });
       expect(report.failures.length, describeFailures('witness', report)).toBe(0);
     }
     expect(pageErrors).toEqual([]);
