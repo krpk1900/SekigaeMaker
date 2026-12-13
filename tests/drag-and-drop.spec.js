@@ -427,13 +427,10 @@ test.describe('席替え後テーブルの実ドラッグ（PC幅）', () => {
     expect(await colorsMatch()).toEqual([]);
   });
 
-  // バグ（または仕様の穴）：性別固定ON時、getColorByNextSeat/genderAtNextSeat は「席の座標」の性別で色を決める。
+  // 以前は性別固定ON時、genderAtNextSeat() が「席の座標」の性別で色を決めていた。
   // ドラッグ直後はDOMごと移動するため色は生徒に付いて動くが、席替えボタン/印刷の同期（再描画）で
-  // 座標基準の色に塗り直され、男子が女子色（あるいは元が空席なら無色）で表示される。保存される性別も同様にずれる。
-  // 再現: 性別固定ON（デフォルト）で席替え → 男子の席を女子の席へドラッグ（色は男子色のまま）
-  //       → 「印刷」を押す（同期・再描画）→ 移動した男子が女子色になる。
-  // 該当: index.html genderAtNextSeat()（isFixGender 時は this.genderTable[row][col] を返す）
-  test.fixme('性別固定ONでも、性別色はドラッグ後の同期後も生徒に追随する', async ({ page }) => {
+  // 座標基準の色に塗り直され、男子が女子色で表示されていた（保存される性別も同様にずれていた）
+  test('性別固定ONでも、性別色はドラッグ後の同期後も生徒に追随する', async ({ page }) => {
     await setupShuffled(page);
     const before = await readDataTable(page);
     const { genderOf, malePos, femalePos } = await page.evaluate(() => {
@@ -469,7 +466,20 @@ test.describe('席替え後テーブルの実ドラッグ（PC幅）', () => {
     await markSortables(page);
     await page.getByRole('button', { name: '印刷' }).filter({ visible: true }).first().click();
     await waitForFreshSortables(page);
-    expect(await colorsMatch()).toEqual([]); // 現状はここで2席の色が入れ替わって失敗する
+    expect(await colorsMatch()).toEqual([]); // 以前はここで2席の色が入れ替わっていた
+
+    // 保存される性別も、席ではなく生徒の性別になる
+    const savedGenderMismatches = await page.evaluate((genderOf) => {
+      app.saveName = 'ドラッグ後';
+      app.saveWithName(true);
+      const data = JSON.parse(localStorage.getItem('sekigae_data_' + app.getSavedList()[0].id));
+      const bad = [];
+      data.seatsTable.forEach((seatsRow, row) => seatsRow.forEach((name, col) => {
+        if (data.genderTable[row][col] !== genderOf[name]) bad.push([row, col, name, data.genderTable[row][col]]);
+      }));
+      return bad;
+    }, genderOf);
+    expect(savedGenderMismatches).toEqual([]);
   });
 
   // 以前は saveWithName() が nextSeatsTable をそのまま保存し、ドラッグの未反映キューを同期していなかったため、
