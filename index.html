@@ -2183,9 +2183,18 @@
         },
         genderAtNextSeat(name, col, row) { // 席替え後（結果テーブル）の座席(col,row)に座る生徒の性別を返す。空席（生徒なし）は''。色表示と保存で共通利用する単一の判定ロジック
           if (name === '') return ''; // 空席は性別なし。結果テーブルが空のとき（復元直後や席替え前）に色だけ残るのを防ぐ
+          // その名前の生徒の性別が1つに決まるなら、座っている席に関係なく生徒自身の性別を返す。
+          // 性別固定中でも、ドラッグで異性の席へ動かした生徒は席の性別ではなく生徒の性別で表示・保存する必要がある。
+          // genderArrayは空の性別を除いて作られ、性別が欠けた旧保存データではstudentsNameと順番がずれるため、
+          // 入力テーブルの席ごとに名前と性別を対応させて集める
+          const genders = new Set();
+          this.seatsTable.forEach((seatsRow, row) => seatsRow.forEach((studentName, col) => {
+            if (studentName === name) genders.add(this.genderTable[row][col]);
+          }));
+          if (genders.size === 1) return genders.values().next().value;
           if (this.isFixGender) {
-            // 性別固定中は「その席に座る生徒の性別＝その席に設定された性別」なので座標から判定する。
-            // これなら同名の生徒（例: 男の山田と女の山田）でも席ごとに正しい色になる。
+            // 性別の違う同名の生徒（例: 男の山田と女の山田）は名前で区別できないため、
+            // 性別固定中は「その席に座る生徒の性別＝その席に設定された性別」として座標から判定する
             return this.genderTable[row][col];
           }
           // 性別固定OFF時は座席で性別が決まらないため、生徒の性別を名前から引く（同名は1人目基準）。
