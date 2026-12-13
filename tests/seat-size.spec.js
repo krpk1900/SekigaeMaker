@@ -591,8 +591,6 @@ test.describe('座席数の境界（1×1・12×12）', () => {
     await expect(page.locator('.right-card-margin-small')).toHaveCount(1);
 
     await fillAllSeats(page);
-    // 男女固定ONの満席12×12は確率的に誤ってエラーになる既知の問題があるため（下のfixmeテスト参照）、ここではOFFにする
-    await page.evaluate(() => { app.isFixGender = false; });
     await clickChangeSeats(page);
     const result = await page.evaluate(() => ({
       error: app.error,
@@ -606,17 +604,15 @@ test.describe('座席数の境界（1×1・12×12）', () => {
     expect(overflow).toBeLessThanOrEqual(0);
   });
 
-  // 【バグ疑い】満席の12×12（144名）で男女固定ONだと、条件を満たす配置が必ず存在するのに
-  // 数%〜15%程度の確率で「条件を満たす席の配置が存在しません」エラーになる。
-  // 原因: shuffleSeats()（index.html の shuffleSeats 内 while ループ）は性別が合わない席を引き直すたびに calcNum を加算し、
-  //   calcNum > seatsNum でパス全体をやり直す。席数が多いほど引き直し回数の期待値が seatsNum に近づき、
-  //   500パス（changeSeats の loopNum <= 500）すべてで打ち切られることがある。10×10以下ではほぼ起きない。
-  // 再現: 12×12にして全144席に名前を入れ（男女交互）、男女固定ON（デフォルト）のまま席替えを数十回押す
-  //   → 何回かに1回エラーダイアログが出る（isAllDifferent OFFでも約3%）。
-  test.fixme('最大12×12の満席・男女固定ONでも、誤ってエラーにならない', async ({ page }) => {
+  // 満席の12×12（144名）で男女固定ONだと、以前は条件を満たす配置が必ず存在するのに
+  // 数%〜15%程度の確率で「条件を満たす席の配置が存在しません」エラーになっていた。
+  // shuffleSeats() が全生徒で共有の計算回数（calcNum）を上限に行き詰まりを判定しており、
+  // 席数が多いと席が残っていても上限に達して、500回のやり直しを使い切ることがあったため。
+  // 旧実装のエラー率（約5%）でも確実に検出できるよう、100回試行する
+  test('最大12×12の満席・男女固定ONでも、誤ってエラーにならない', async ({ page }) => {
     await chooseSeatsSize(page, 12, 12);
     await fillAllSeats(page);
-    const trials = 30;
+    const trials = 100;
     const errors = await page.evaluate((trials) => {
       let count = 0;
       for (let i = 0; i < trials; i++) {
