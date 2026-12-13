@@ -22,7 +22,7 @@ async function openApp(page) {
   await page.goto(INDEX_HTML, { waitUntil: 'networkidle' });
   await page.evaluate(() => {
     localStorage.clear();
-    localStorage.setItem('newFeatureModal_v4', 'true'); // 新機能モーダルを抑止
+    localStorage.setItem('newFeatureModal_v5', 'true'); // 新機能モーダルを抑止
   });
   await page.reload({ waitUntil: 'networkidle' });
   await page.getByRole('button', { name: 'スキップ', exact: true }).click();
@@ -72,7 +72,7 @@ async function expectResultTableHealthy(page, label) {
     const domNames = [];
     for (let row = 0; row < app.seatsSizeY; row++) {
       for (let col = 0; col < app.seatsSizeX; col++) {
-        const input = document.querySelector(`#nextSeatsRow-${row}-${col} input`);
+        const input = document.querySelector(`#nextSeatsRow-${row}-${col} textarea`);
         domNames.push(input ? input.value : null);
       }
     }
@@ -246,7 +246,7 @@ test.describe('フィードバックで報告された不具合の再発防止',
       app.seatsTable.forEach((row, r) => row.forEach((name, c) => { genderOf[name] = app.genderTable[r][c]; }));
       const out = [];
       app.nextSeatsTable.forEach((row, r) => row.forEach((name, c) => {
-        const input = document.querySelector(`#nextSeatsRow-${r}-${c} input`);
+        const input = document.querySelector(`#nextSeatsRow-${r}-${c} textarea`);
         if (!input.classList.contains(`${genderOf[name]}-seats`)) out.push([r, c, name, genderOf[name], input.className]);
       }));
       return out;

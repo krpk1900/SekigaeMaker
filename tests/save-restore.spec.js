@@ -128,9 +128,9 @@ test.describe('保存・復元', () => {
 
       // 実際にマウスでドラッグして(0,0)と(0,1)が入れ替わる
       const before = await page.evaluate(() => [app.nextSeatsTable[0][0], app.nextSeatsTable[0][1]]);
-      await page.locator('#nextSeatsRow-0-0 input').scrollIntoViewIfNeeded(); // 席替え後テーブルは初期表示では画面外にある
-      const from =await page.locator('#nextSeatsRow-0-0 input').boundingBox();
-      const to = await page.locator('#nextSeatsRow-0-1 input').boundingBox();
+      await page.locator('#nextSeatsRow-0-0 textarea').scrollIntoViewIfNeeded(); // 席替え後テーブルは初期表示では画面外にある
+      const from =await page.locator('#nextSeatsRow-0-0 textarea').boundingBox();
+      const to = await page.locator('#nextSeatsRow-0-1 textarea').boundingBox();
       const y = from.y + from.height / 2;
       await page.mouse.move(from.x + from.width / 2, y);
       await page.mouse.down();
@@ -141,8 +141,8 @@ test.describe('保存・復元', () => {
       await page.waitForTimeout(600); // swapアニメーションを待つ
 
       const after = await page.evaluate(() => [
-        document.querySelector('#nextSeatsRow-0-0 input').value,
-        document.querySelector('#nextSeatsRow-0-1 input').value,
+        document.querySelector('#nextSeatsRow-0-0 textarea').value,
+        document.querySelector('#nextSeatsRow-0-1 textarea').value,
       ]);
       expect(after).toEqual([before[1], before[0]]);
     });

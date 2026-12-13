@@ -21,7 +21,7 @@ async function loadAt(page, width, height = 800) {
 // 実UI操作のテストで、起動時のモーダルがクリックを遮らないようにする
 async function loadReady(page, width, height = 800) {
   await loadAt(page, width, height);
-  await page.evaluate(() => { localStorage.setItem('newFeatureModal_v4', 'true'); });
+  await page.evaluate(() => { localStorage.setItem('newFeatureModal_v5', 'true'); });
   await page.reload({ waitUntil: 'networkidle' });
   await page.getByRole('button', { name: 'スキップ', exact: true }).click();
   await expect(page.locator('.v-dialog__content--active')).toHaveCount(0);
@@ -128,12 +128,12 @@ test.describe('ようこそダイアログと新機能モーダル', () => {
     const newFeature = activeDialog(page, '新機能のお知らせ');
     await expect(landing).toBeVisible();
     await expect(newFeature).toHaveCount(0); // ようこそが開いている間は新機能モーダルは出ない
-    expect(await page.evaluate(() => localStorage.getItem('newFeatureModal_v4'))).toBeNull();
+    expect(await page.evaluate(() => localStorage.getItem('newFeatureModal_v5'))).toBeNull();
 
     await landing.getByRole('button', { name: 'スキップ', exact: true }).click();
     await expect(landing).toHaveCount(0);
     await expect(newFeature).toBeVisible();
-    expect(await page.evaluate(() => localStorage.getItem('newFeatureModal_v4'))).toBe('true');
+    expect(await page.evaluate(() => localStorage.getItem('newFeatureModal_v5'))).toBe('true');
 
     await newFeature.getByRole('button', { name: '閉じる', exact: true }).click();
     await expect(newFeature).toHaveCount(0);
@@ -326,7 +326,7 @@ test.describe('アクセシビリティ', () => {
 
   test('入力テーブルの各座席に「r行c列 生徒名」のaria-labelがあり、座席数変更に追従する', async ({ page }) => {
     await loadReady(page, 1280);
-    const labelsOf = () => page.locator('input.seat:not(.sortable-item)').evaluateAll(
+    const labelsOf = () => page.locator('textarea.seat:not(.sortable-item)').evaluateAll(
       (els) => els.map((e) => e.getAttribute('aria-label')));
     const expected = (x, y) => {
       const list = [];
@@ -347,7 +347,7 @@ test.describe('アクセシビリティ', () => {
     const expected = [];
     for (let r = 1; r <= 6; r++) for (let c = 1; c <= 6; c++) expected.push(`席替え後 ${r}行${c}列`);
     // transition-groupの入れ替えアニメーション中は旧要素がDOMに残る（ラベルが一時的に重複する）ので、収束を待つ
-    await expect.poll(() => page.locator('#next-seats-card input.seat').evaluateAll(
+    await expect.poll(() => page.locator('#next-seats-card textarea.seat').evaluateAll(
       (els) => els.map((e) => e.getAttribute('aria-label')))).toEqual(expected);
   });
 

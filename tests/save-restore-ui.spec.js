@@ -14,7 +14,7 @@ async function openApp(page) {
   await page.goto(INDEX_HTML, { waitUntil: 'networkidle' });
   await page.evaluate(() => {
     localStorage.clear();
-    localStorage.setItem('newFeatureModal_v4', 'true');
+    localStorage.setItem('newFeatureModal_v5', 'true');
   });
   await page.reload({ waitUntil: 'networkidle' });
   await page.evaluate(() => { app.landing = false; });
@@ -26,7 +26,7 @@ async function openAppWithStorage(page, entries) {
   await page.goto(INDEX_HTML, { waitUntil: 'networkidle' });
   await page.evaluate((entries) => {
     localStorage.clear();
-    localStorage.setItem('newFeatureModal_v4', 'true');
+    localStorage.setItem('newFeatureModal_v5', 'true');
     for (const [key, value] of Object.entries(entries)) localStorage.setItem(key, value);
   }, entries);
   await page.reload({ waitUntil: 'networkidle' });
@@ -93,7 +93,7 @@ function readNextSeatsDom(page) {
     for (let row = 0; row < app.seatsSizeY; row++) {
       const cols = [];
       for (let col = 0; col < app.seatsSizeX; col++) {
-        const input = document.querySelector(`#nextSeatsRow-${row}-${col} input`);
+        const input = document.querySelector(`#nextSeatsRow-${row}-${col} textarea`);
         cols.push(input ? input.value : null);
       }
       rows.push(cols);
@@ -364,9 +364,9 @@ test.describe('復元ダイアログ（実UI）', () => {
 
     // 画面上の表示も復元されている（席替え後テーブルの名前と色、座席数のセレクト）
     expect(await readNextSeatsDom(page)).toEqual(FIXTURE_SEATS);
-    await expect(page.locator('#nextSeatsRow-0-0 input')).toHaveClass(/male-seats/);
-    await expect(page.locator('#nextSeatsRow-0-1 input')).toHaveClass(/female-seats/);
-    await expect(page.locator('#nextSeatsRow-1-7 input')).not.toHaveClass(/male-seats|female-seats/);
+    await expect(page.locator('#nextSeatsRow-0-0 textarea')).toHaveClass(/male-seats/);
+    await expect(page.locator('#nextSeatsRow-0-1 textarea')).toHaveClass(/female-seats/);
+    await expect(page.locator('#nextSeatsRow-1-7 textarea')).not.toHaveClass(/male-seats|female-seats/);
     await expect(page.locator('[id^="nextSeatsRow-"]')).toHaveCount(FIXTURE_X * FIXTURE_Y);
   });
 
@@ -467,7 +467,7 @@ test.describe('復元ダイアログ（実UI）', () => {
     await expect(lastRestore).toBeInViewport();
     await lastRestore.click();
     await expect(dialog(page, '結果を復元')).toHaveCount(0);
-    await expect(page.locator('#nextSeatsRow-0-0 input')).toHaveValue(`末尾確認${N}`);
+    await expect(page.locator('#nextSeatsRow-0-0 textarea')).toHaveValue(`末尾確認${N}`);
 
     // 多数あっても実UIで新規保存でき、末尾に追加される
     await saveViaUi(page, '追加分');
@@ -551,7 +551,7 @@ test.describe('後方互換性：過去バージョンで保存されたデー�
       expect(state.isAllDifferent).toBe(true);
       expect(state.isFixGender).toBe(true);
       expect(await readNextSeatsDom(page)).toEqual(FIXTURE_SEATS);
-      await expect(page.locator('#nextSeatsRow-0-2 input')).toHaveClass(/male-seats/);
+      await expect(page.locator('#nextSeatsRow-0-2 textarea')).toHaveClass(/male-seats/);
 
       // 復元した旧データをそのまま上書き保存すると現行形式（6フィールド）になり、内容は保たれる
       await saveViaUi(page, '旧データ');
@@ -597,7 +597,7 @@ test.describe('後方互換性：過去バージョンで保存されたデー�
     await dialog(page, '結果を復元').getByRole('button', { name: '復元' }).click();
     await page.waitForFunction(() => app.nextSeatsTable[0][0] === '生徒00');
     // 欠けた席は無色
-    await expect(page.locator('#nextSeatsRow-0-0 input')).not.toHaveClass(/male-seats|female-seats/);
+    await expect(page.locator('#nextSeatsRow-0-0 textarea')).not.toHaveClass(/male-seats|female-seats/);
     expect(await page.evaluate(() => [app.studentsName.length, app.genderArray.length])).toEqual([30, 28]);
 
     await page.evaluate(() => { app.changeSeats(); });

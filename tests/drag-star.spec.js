@@ -60,7 +60,7 @@ test('班長Aを非班長Bと並び替えても星は班長Aに付いたまま�
   const after = await page.evaluate(({ r, c, tr, tc }) => {
     function cellInfo(rr, cc) {
       const span = document.getElementById(`nextSeatsRow-${rr}-${cc}`);
-      const input = span.querySelector('input');
+      const input = span.querySelector('textarea');
       const star = span.querySelector('.mdi-star');
       return { name: input ? input.value : null, hasStar: !!star };
     }

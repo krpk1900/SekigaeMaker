@@ -8,7 +8,7 @@ async function gotoReady(page) {
   await page.goto(INDEX_HTML, { waitUntil: 'networkidle' });
   await page.evaluate(() => {
     localStorage.clear();
-    localStorage.setItem('newFeatureModal_v4', 'true');
+    localStorage.setItem('newFeatureModal_v5', 'true');
   });
   await page.reload({ waitUntil: 'networkidle' });
   await page.getByRole('button', { name: 'スキップ' }).click();
@@ -57,7 +57,7 @@ async function readInputTable(page) {
     for (let row = 0; row < app.seatsSizeY; row++) {
       const cols = [];
       for (let col = 0; col < app.seatsSizeX; col++) {
-        const input = document.querySelector(`input[aria-label="${row + 1}行${col + 1}列 生徒名"]`);
+        const input = document.querySelector(`textarea[aria-label="${row + 1}行${col + 1}列 生徒名"]`);
         cols.push(input ? input.value : null);
       }
       table.push(cols);
